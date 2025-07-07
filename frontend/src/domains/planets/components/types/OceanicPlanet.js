@@ -964,21 +964,21 @@ export default class OceanicPlanet extends Planet {
    */
   getRandomWaterColor() {
     const config = PlanetsConfig.typeSpecific.OCEANIC.colors;
-    
+
     if (!config) {
       console.warn('⚠️ Configuration oceanic non trouvée, utilisation de fallback');
       return '#0088cc';
     }
-    
+
     const colors = [config.deepOcean, config.shallowWater, config.islands].filter(Boolean);
     if (colors.length === 0) {
       return '#0088cc';
     }
-    
+
     const colorIndex = this.hashString(this.id || 'ocean' || 'default') % colors.length;
     return colors[colorIndex] || '#0088cc';
   }
-  
+
   getRandomWaterColorOLD() {
     // Palette de couleurs d'eau océanique
     const oceanColors = [

@@ -16,7 +16,7 @@ for file in "$TYPES_DIR"/*.js "$PLANETS_DIR"/*.js; do
     if [ -f "$file" ]; then
         # Supprimer les anciens imports
         sed -i '/import.*PlanetConfig.*from.*["\x27][\.\/]*PlanetConfig["\x27]/d' "$file"
-        
+
         # Ajouter le bon import s'il n'existe pas
         if ! grep -q "PlanetsConfig" "$file"; then
             sed -i "1i import { PlanetsConfig } from '@planets/models/planets.config';" "$file"
@@ -36,7 +36,7 @@ cat >> "$PLANETS_DIR/Planet.js" << 'EOF'
     try {
       const config = PlanetsConfig.typeSpecific[this.type];
       if (!config) return fallback;
-      
+
       return path.split('.').reduce((obj, key) => obj?.[key], config) ?? fallback;
     } catch (error) {
       console.warn(`Erreur accès config ${this.type}.${path}:`, error);
@@ -70,7 +70,7 @@ cat >> "$PLANETS_DIR/Planet.js" << 'EOF'
    */
   hashString(str = '') {
     if (typeof str !== 'string') str = String(str);
-    
+
     let hash = 0;
     for (let i = 0; i < str.length; i++) {
       const char = str.charCodeAt(i);
@@ -85,13 +85,13 @@ cat >> "$PLANETS_DIR/Planet.js" << 'EOF'
    */
   getRandomSizeForType(type = this.type) {
     const sizeConfig = PlanetsConfig.sizes?.[type];
-    
+
     if (!sizeConfig) {
       console.warn(`Taille non définie pour ${type}, utilisation d'earthLike`);
       const fallback = PlanetsConfig.sizes?.earthLike || { min: 18, max: 25 };
       return fallback.min + Math.random() * (fallback.max - fallback.min);
     }
-    
+
     return sizeConfig.min + Math.random() * (sizeConfig.max - sizeConfig.min);
   }
 EOF
@@ -102,22 +102,22 @@ echo "🎨 Phase 3: Correction des fichiers de types de planètes..."
 fix_planet_file() {
     local file="$1"
     local planet_type="$2"
-    
+
     if [ ! -f "$file" ]; then return; fi
-    
+
     echo "Correction de $(basename "$file")..."
-    
+
     # Remplacer les anciennes références par des appels aux méthodes utilitaires
     sed -i "s/PlanetConfig\.COLORS\.[A-Z_]*\.BASE/this.getColors().base || '#888888'/g" "$file"
     sed -i "s/PlanetConfig\.COLORS\.[A-Z_]*\.ATMOSPHERE/this.getAtmosphereParams().color || 0xaaaaaa/g" "$file"
-    
+
     # Corriger les erreurs spécifiques de couleurs Three.js
     sed -i "s/color: 'gasGiant'/color: 0xd0bb88/g" "$file"
     sed -i 's/color: "gasGiant"/color: 0xd0bb88/g' "$file"
-    
+
     # Corriger les accès undefined
     sed -i "s/this\.hashString(\([^)]*\))/this.hashString(\1 || 'default')/g" "$file"
-    
+
     # Remplacer les constantes par des valeurs directes
     sed -i 's/PlanetConfig\.GENERATION\.PRIORITY\.HIGH/2/g' "$file"
     sed -i 's/PlanetConfig\.GENERATION\.PRIORITY\.NORMAL/1/g' "$file"
@@ -158,13 +158,13 @@ if ! grep -q "static getRandomSizeForType" "$PLANETS_DIR/PlanetFactory.js"; then
    */
   static getRandomSizeForType(type) {
     const sizeConfig = PlanetsConfig.sizes?.[type];
-    
+
     if (!sizeConfig) {
       console.warn(`Taille non définie pour ${type}, utilisation d'earthLike`);
       const fallback = PlanetsConfig.sizes?.earthLike || { min: 18, max: 25 };
       return fallback.min + Math.random() * (fallback.max - fallback.min);
     }
-    
+
     return sizeConfig.min + Math.random() * (sizeConfig.max - sizeConfig.min);
   }
 EOF

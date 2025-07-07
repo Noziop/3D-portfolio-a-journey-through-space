@@ -42,7 +42,7 @@ export default class Planet {
    */
   hashString(str) {
     if (!str || typeof str !== 'string') return 0;
-    
+
     let hash = 0;
     for (let i = 0; i < str.length; i++) {
       const char = str.charCodeAt(i);
@@ -585,7 +585,7 @@ export default class Planet {
     try {
       const config = PlanetsConfig.typeSpecific[this.type];
       if (!config) return fallback;
-      
+
       return path.split('.').reduce((obj, key) => obj?.[key], config) ?? fallback;
     } catch (error) {
       console.warn(`Erreur accès config ${this.type}.${path}:`, error);
@@ -619,7 +619,7 @@ export default class Planet {
    */
   hashString(str = '') {
     if (typeof str !== 'string') str = String(str);
-    
+
     let hash = 0;
     for (let i = 0; i < str.length; i++) {
       const char = str.charCodeAt(i);
@@ -634,13 +634,13 @@ export default class Planet {
    */
   getRandomSizeForType(type = this.type) {
     const sizeConfig = PlanetsConfig.sizes?.[type];
-    
+
     if (!sizeConfig) {
       console.warn(`Taille non définie pour ${type}, utilisation d'earthLike`);
       const fallback = PlanetsConfig.sizes?.earthLike || { min: 18, max: 25 };
       return fallback.min + Math.random() * (fallback.max - fallback.min);
     }
-    
+
     return sizeConfig.min + Math.random() * (sizeConfig.max - sizeConfig.min);
   }
 }
