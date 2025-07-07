@@ -662,66 +662,6 @@ export default class RingedPlanet extends Planet {
   }
 
   /**
-   * Fonction de hachage simple pour obtenir une valeur numérique d'une chaîne
-   * @param {String} str - Chaîne à hacher
-   * @returns {Number} Valeur de hachage
-   */
-  hashString(str) {
-    // Vérifier si str est défini, sinon utiliser une chaîne par défaut
-    const safeStr = str || 'default-id-12345';
-    let hash = 0;
-    for (let i = 0; i < safeStr.length; i++) {
-      hash = ((hash << 5) - hash) + safeStr.charCodeAt(i);
-      hash = hash & hash; // Conversion en 32bit
-    }
-    return Math.abs(hash);
-  }
-
-  /**
-   * Fonction simplifiée pour simuler un bruit de Perlin 2D
-   */
-  noise2D(x, y) {
-    // Approximation simple du bruit de Perlin
-    const X = Math.floor(x) & 255;
-    const Y = Math.floor(y) & 255;
-
-    const xf = x - Math.floor(x);
-    const yf = y - Math.floor(y);
-
-    // Fonction de fondu
-    const fade = (t) => t * t * t * (t * (t * 6 - 15) + 10);
-
-    const u = fade(xf);
-    const v = fade(yf);
-
-    // Hachage pour obtenir des valeurs pseudo-aléatoires
-    const hash = (i) => {
-      const a = i * 15731;
-      const b = a + 1376312589;
-      const c = b & 0x7fffffff;
-      return 1.0 - (c / 1073741824.0);
-    };
-
-    const a = hash(X + Y * 57);
-    const b = hash((X + 1) + Y * 57);
-    const c = hash(X + (Y + 1) * 57);
-    const d = hash((X + 1) + (Y + 1) * 57);
-
-    // Interpolation pour le résultat final
-    const i1 = this.lerp(a, b, u);
-    const i2 = this.lerp(c, d, u);
-
-    return this.lerp(i1, i2, v);
-  }
-
-  /**
-   * Interpolation linéaire
-   */
-  lerp(a, b, t) {
-    return a + t * (b - a);
-  }
-
-  /**
    * Met à jour l'animation de la planète
    * @param {Number} delta - Temps écoulé depuis la dernière mise à jour
    * @override

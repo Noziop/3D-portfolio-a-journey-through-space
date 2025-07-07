@@ -544,7 +544,7 @@ export default class VolcanicPlanet extends Planet {
       );
 
       const atmosphereMaterial = new THREE.MeshPhongMaterial({
-        color: PlanetsConfig.COLORS.VOLCANIC.ATMOSPHERE,
+        color: PlanetsConfig.typeSpecific.volcanic.atmosphereParams.color,
         transparent: true,
         opacity: 0.3 * intensity,
         side: THREE.BackSide,
@@ -823,51 +823,6 @@ export default class VolcanicPlanet extends Planet {
         particleData.geometry.attributes.position.needsUpdate = true;
       }
     }
-  }
-
-  /**
-   * Fonction simplifiée pour simuler un bruit de Perlin 2D
-   * Identique aux autres classes de planètes
-   */
-  noise2D(x, y) {
-    // Approximation simple du bruit de Perlin
-    const X = Math.floor(x) & 255;
-    const Y = Math.floor(y) & 255;
-
-    const xf = x - Math.floor(x);
-    const yf = y - Math.floor(y);
-
-    // Fonction de fondu
-    const fade = (t) => t * t * t * (t * (t * 6 - 15) + 10);
-
-    const u = fade(xf);
-    const v = fade(yf);
-
-    // Hachage pour obtenir des valeurs pseudo-aléatoires
-    const hash = (i) => {
-      const a = i * 15731;
-      const b = a + 1376312589;
-      const c = b & 0x7fffffff;
-      return 1.0 - (c / 1073741824.0);
-    };
-
-    const a = hash(X + Y * 57);
-    const b = hash((X + 1) + Y * 57);
-    const c = hash(X + (Y + 1) * 57);
-    const d = hash((X + 1) + (Y + 1) * 57);
-
-    // Interpolation pour le résultat final
-    const i1 = this.lerp(a, b, u);
-    const i2 = this.lerp(c, d, u);
-
-    return this.lerp(i1, i2, v);
-  }
-
-  /**
-   * Interpolation linéaire
-   */
-  lerp(a, b, t) {
-    return a + t * (b - a);
   }
 
   /**
