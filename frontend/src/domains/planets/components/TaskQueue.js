@@ -1,3 +1,4 @@
+import { PlanetsConfig } from '@planets/models/planets.config';
 /**
  * Gestionnaire de file d'attente pour exécuter des tâches de façon non-bloquante
  * Permet d'éviter de bloquer le thread principal lors d'opérations coûteuses

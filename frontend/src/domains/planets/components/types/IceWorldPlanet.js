@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import Planet from '../Planet';
-import PlanetConfig from '../PlanetConfig';
+import { PlanetsConfig } from '@planets/models/planets.config';
 
 /**
  * Classe spécifique pour les planètes glacées
@@ -19,7 +19,7 @@ export default class IceWorldPlanet extends Planet {
     this.hasAtmosphere = true;
     this.hasIceCaps = Math.random() > 0.2; // 80% de chance d'avoir des calottes polaires visibles
     this.hasIceCracks = Math.random() > 0.3; // 70% de chance d'avoir des fissures dans la glace
-    this.rotationSpeed = PlanetConfig.ROTATION.ICE_WORLD;
+    this.rotationSpeed = PlanetsConfig.typeSpecific.iceWorld.rotationSpeed.min;
 
     // Variation de couleur (de bleu pâle à bleu-blanc)
     this.iceHue = 0.58 + Math.random() * 0.07; // Entre 0.58 et 0.65 (bleu-cyan)
@@ -42,7 +42,7 @@ export default class IceWorldPlanet extends Planet {
 
     // Couleur de base bleu glacé pour une planète glacée
     const material = new THREE.MeshBasicMaterial({
-      color: PlanetConfig.COLORS.ICE_WORLD.BASE
+      color: PlanetsConfig.typeSpecific.iceWorld.colors.base
     });
 
     this.mesh = new THREE.Mesh(geometry, material);
@@ -63,7 +63,7 @@ export default class IceWorldPlanet extends Planet {
     );
 
     const atmosphereMaterial = new THREE.MeshBasicMaterial({
-      color: PlanetConfig.COLORS.ICE_WORLD.ATMOSPHERE,
+      color: PlanetsConfig.COLORS.ICE_WORLD.ATMOSPHERE,
       transparent: true,
       opacity: 0.15,
       side: THREE.BackSide
@@ -87,7 +87,7 @@ export default class IceWorldPlanet extends Planet {
 
       this.upgradeToMediumQuality();
       return true;
-    }, PlanetConfig.GENERATION.PRIORITY.HIGH, `ice-upgrade-1-${this.id}`);
+    }, PlanetsConfig.GENERATION.PRIORITY.HIGH, `ice-upgrade-1-${this.id}`);
 
     // Amélioration niveau 2: Texture détaillée et effets
     setTimeout(() => {
@@ -96,8 +96,8 @@ export default class IceWorldPlanet extends Planet {
 
         this.upgradeToHighQuality();
         return true;
-      }, PlanetConfig.GENERATION.PRIORITY.NORMAL, `ice-upgrade-2-${this.id}`);
-    }, PlanetConfig.GENERATION.DELAY.MEDIUM);
+      }, PlanetsConfig.GENERATION.PRIORITY.NORMAL, `ice-upgrade-2-${this.id}`);
+    }, PlanetsConfig.GENERATION.DELAY.MEDIUM);
 
     // Amélioration niveau 3: Effets de réfraction de glace (optionnel)
     setTimeout(() => {
@@ -106,8 +106,8 @@ export default class IceWorldPlanet extends Planet {
 
         this.addIceRefractionEffects();
         return true;
-      }, PlanetConfig.GENERATION.PRIORITY.LOW, `ice-refraction-${this.id}`);
-    }, PlanetConfig.GENERATION.DELAY.LONG);
+      }, PlanetsConfig.GENERATION.PRIORITY.LOW, `ice-refraction-${this.id}`);
+    }, PlanetsConfig.GENERATION.DELAY.LONG);
   }
 
   /**
@@ -227,7 +227,7 @@ export default class IceWorldPlanet extends Planet {
       );
 
       const atmosphereMaterial = new THREE.MeshPhongMaterial({
-        color: PlanetConfig.COLORS.ICE_WORLD.ATMOSPHERE,
+        color: PlanetsConfig.COLORS.ICE_WORLD.ATMOSPHERE,
         transparent: true,
         opacity: 0.15,
         side: THREE.BackSide,
@@ -421,7 +421,7 @@ export default class IceWorldPlanet extends Planet {
    */
   generateSimpleIceTexture(ctx, width, height) {
     // Remplir avec la couleur de base glacée
-    ctx.fillStyle = PlanetConfig.COLORS.ICE_WORLD.BASE;
+    ctx.fillStyle = PlanetsConfig.typeSpecific.iceWorld.colors.base;
     ctx.fillRect(0, 0, width, height);
 
     // Calculer la taille des calottes polaires si activées
@@ -533,7 +533,7 @@ export default class IceWorldPlanet extends Planet {
    */
   generateDetailedIceTexture(ctx, width, height) {
     // Remplir avec la couleur de base glacée
-    ctx.fillStyle = PlanetConfig.COLORS.ICE_WORLD.BASE;
+    ctx.fillStyle = PlanetsConfig.typeSpecific.iceWorld.colors.base;
     ctx.fillRect(0, 0, width, height);
 
     // Générer une surface glacée avec du bruit Perlin

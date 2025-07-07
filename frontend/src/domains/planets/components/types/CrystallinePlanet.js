@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import Planet from '../Planet';
-import PlanetConfig from '../PlanetConfig';
+import { PlanetsConfig } from '@planets/models/planets.config';
 
 /**
  * Classe spécifique pour les planètes cristallines
@@ -18,7 +18,7 @@ export default class CrystallinePlanet extends Planet {
     // Propriétés spécifiques aux planètes cristallines
     this.hasAtmosphere = true;
     this.hasClouds = false;
-    this.rotationSpeed = PlanetConfig.ROTATION.CRYSTALLINE;
+    this.rotationSpeed = PlanetsConfig.rotationDefaults.crystalline;
     this.emissiveIntensity = 0.3; // Luminescence des cristaux
     this.crystalColors = this.generateCrystalColors();
 
@@ -35,7 +35,7 @@ export default class CrystallinePlanet extends Planet {
    */
   generateCrystalColors() {
     // Utiliser l'ID de la planète pour générer des couleurs cohérentes
-    const idHash = this.hashString(this.id);
+    const idHash = this.hashString(this.id || 'default');
 
     // Base aléatoire pour la teinte principale
     const baseHue = (idHash % 360);
@@ -159,7 +159,7 @@ export default class CrystallinePlanet extends Planet {
 
       this.upgradeToMediumQuality();
       return true;
-    }, PlanetConfig.GENERATION.PRIORITY.HIGH, `crystal-upgrade-1-${this.id}`);
+    }, PlanetsConfig.GENERATION.PRIORITY.HIGH, `crystal-upgrade-1-${this.id}`);
 
     // Amélioration niveau 2: Textures et effets
     setTimeout(() => {
@@ -168,8 +168,8 @@ export default class CrystallinePlanet extends Planet {
 
         this.upgradeToHighQuality();
         return true;
-      }, PlanetConfig.GENERATION.PRIORITY.NORMAL, `crystal-upgrade-2-${this.id}`);
-    }, PlanetConfig.GENERATION.DELAY.MEDIUM);
+      }, PlanetsConfig.GENERATION.PRIORITY.NORMAL, `crystal-upgrade-2-${this.id}`);
+    }, PlanetsConfig.GENERATION.DELAY.MEDIUM);
   }
 
   /**

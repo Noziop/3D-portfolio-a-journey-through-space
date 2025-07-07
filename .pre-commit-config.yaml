@@ -19,7 +19,7 @@ repos:
     -   id: eslint
         files: \.(js|vue)$
         args:
-            - --config=frontend/A Neat Dev Portfolio/eslint.config.js
+            - --config=frontend//eslint.config.js
         additional_dependencies:
         -   eslint@9.24.0
         -   eslint-plugin-vue@10.0.0
@@ -68,7 +68,7 @@ repos:
     # Frontend (Vue.js) reports
     -   id: frontend-lint-report
         name: Generate frontend lint report
-        entry: bash -c 'cd "frontend/A Neat Dev Portfolio/" && npm run lint:report'
+        entry: bash -c 'cd "frontend/" && npm run lint:report'
         language: system
         pass_filenames: false
         always_run: true

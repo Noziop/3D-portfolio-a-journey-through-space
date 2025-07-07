@@ -1,7 +1,7 @@
 // filepath: /volume1/Dev/projects/portfolio/frontend/src/components/three/planets/types/BinaryPlanet.js
 import * as THREE from 'three';
 import Planet from '../Planet';
-import PlanetConfig from '../PlanetConfig';
+import { PlanetsConfig } from '@planets/models/planets.config';
 
 /**
  * Classe spécifique pour les systèmes planétaires binaires
@@ -19,7 +19,7 @@ export default class BinaryPlanet extends Planet {
     // Propriétés spécifiques au système binaire
     this.isBinary = true;
     this.orbitRadius = size * 1.2; // Distance entre les deux planètes
-    this.orbitSpeed = PlanetConfig.ROTATION.BINARY_ORBIT;
+    this.orbitSpeed = PlanetsConfig.rotationDefaults.binary_orbit;
     this.orbitAngle = Math.random() * Math.PI * 2; // Angle initial aléatoire
 
     // Tailles relatives des deux planètes (plus petites que la taille référence)
@@ -31,8 +31,8 @@ export default class BinaryPlanet extends Planet {
     this.planet2Type = this.getRandomPlanetType(this.planet1Type); // Différent du premier
 
     // Rotations individuelles
-    this.planet1RotationSpeed = PlanetConfig.ROTATION.NORMAL * (0.8 + Math.random() * 0.4);
-    this.planet2RotationSpeed = PlanetConfig.ROTATION.NORMAL * (0.8 + Math.random() * 0.4);
+    this.planet1RotationSpeed = PlanetsConfig.rotationDefaults.normal * (0.8 + Math.random() * 0.4);
+    this.planet2RotationSpeed = PlanetsConfig.rotationDefaults.normal * (0.8 + Math.random() * 0.4);
 
     // Création du placeholder initial
     this.createPlaceholder();
@@ -181,12 +181,12 @@ export default class BinaryPlanet extends Planet {
    */
   getColorForType(type) {
     switch(type) {
-      case 'earthLike': return PlanetConfig.COLORS.EARTH_LIKE.BASE || 0x0099cc;
-      case 'gasGiant': return PlanetConfig.COLORS.GAS_GIANT.BASE || 0xffcc33;
-      case 'iceWorld': return PlanetConfig.COLORS.ICE_WORLD.BASE || 0xe0e8ff;
-      case 'lavaWorld': return PlanetConfig.COLORS.LAVA_WORLD.BASE || 0xff3300;
-      case 'toxic': return PlanetConfig.COLORS.TOXIC.BASE || 0x5a6e28;
-      case 'desert': return PlanetConfig.COLORS.DESERT.BASE || 0xC2B280;
+      case 'earthLike': return PlanetsConfig.typeSpecific.earthLike.colors.land || 0x0099cc;
+      case 'gasGiant': return PlanetsConfig.typeSpecific.gasGiant.colors.base[0].hue || 0xffcc33;
+      case 'iceWorld': return PlanetsConfig.typeSpecific.iceWorld.colors.base || 0xe0e8ff;
+      case 'lavaWorld': return PlanetsConfig.typeSpecific.lavaWorld.colors.base || 0xff3300;
+      case 'toxic': return PlanetsConfig.typeSpecific.toxic.colors.base || 0x5a6e28;
+      case 'desert': return PlanetsConfig.typeSpecific.desert.colors.base || 0xC2B280;
       default: return 0xaaaaaa; // Gris par défaut
     }
   }
@@ -205,7 +205,7 @@ export default class BinaryPlanet extends Planet {
 
       this.upgradeToMediumQuality();
       return true;
-    }, PlanetConfig.GENERATION.PRIORITY.HIGH, `binary-upgrade-1-${this.id}`);
+    }, PlanetsConfig.GENERATION.PRIORITY.HIGH, `binary-upgrade-1-${this.id}`);
 
     // Amélioration niveau 2: Planètes détaillées et effets
     setTimeout(() => {
@@ -214,8 +214,8 @@ export default class BinaryPlanet extends Planet {
 
         this.upgradeToHighQuality();
         return true;
-      }, PlanetConfig.GENERATION.PRIORITY.NORMAL, `binary-upgrade-2-${this.id}`);
-    }, PlanetConfig.GENERATION.DELAY.MEDIUM);
+      }, PlanetsConfig.GENERATION.PRIORITY.NORMAL, `binary-upgrade-2-${this.id}`);
+    }, PlanetsConfig.GENERATION.DELAY.MEDIUM);
   }
 
   /**
@@ -355,15 +355,15 @@ export default class BinaryPlanet extends Planet {
 
     switch(type) {
       case 'earthLike':
-        color = PlanetConfig.COLORS.EARTH_LIKE.ATMOSPHERE || 0x88ccff;
+        color = PlanetsConfig.typeSpecific.earthLike.atmosphereParams.color || 0x88ccff;
         opacity = 0.2;
         break;
       case 'toxic':
-        color = PlanetConfig.COLORS.TOXIC.ATMOSPHERE || 0x99ff77;
+        color = PlanetsConfig.typeSpecific.toxic.atmosphereParams?.color || 0xaaff66 || 0x99ff77;
         opacity = 0.3;
         break;
       case 'iceWorld':
-        color = PlanetConfig.COLORS.ICE_WORLD.ATMOSPHERE || 0xaaddff;
+        color = PlanetsConfig.COLORS.ICE_WORLD.ATMOSPHERE || 0xaaddff;
         opacity = 0.15;
         break;
       default:
@@ -514,17 +514,17 @@ export default class BinaryPlanet extends Planet {
 
     switch(type) {
       case 'earthLike':
-        color = PlanetConfig.COLORS.EARTH_LIKE.ATMOSPHERE || 0x88ccff;
+        color = PlanetsConfig.typeSpecific.earthLike.atmosphereParams.color || 0x88ccff;
         opacity = 0.2;
         scale = 1.05;
         break;
       case 'toxic':
-        color = PlanetConfig.COLORS.TOXIC.ATMOSPHERE || 0x99ff77;
+        color = PlanetsConfig.typeSpecific.toxic.atmosphereParams?.color || 0xaaff66 || 0x99ff77;
         opacity = 0.35;
         scale = 1.08;
         break;
       case 'iceWorld':
-        color = PlanetConfig.COLORS.ICE_WORLD.ATMOSPHERE || 0xaaddff;
+        color = PlanetsConfig.COLORS.ICE_WORLD.ATMOSPHERE || 0xaaddff;
         opacity = 0.18;
         scale = 1.04;
         break;
@@ -1236,11 +1236,11 @@ export default class BinaryPlanet extends Planet {
    */
   generateDetailedEarthLikeTexture(ctx, width, height) {
     // Remplir avec bleu océan
-    ctx.fillStyle = PlanetConfig.COLORS.EARTH_LIKE.OCEAN;
+    ctx.fillStyle = PlanetsConfig.typeSpecific.earthLike.colors?.ocean || "#0077be";
     ctx.fillRect(0, 0, width, height);
 
     // Générer les continents avec du bruit perlin
-    ctx.fillStyle = PlanetConfig.COLORS.EARTH_LIKE.LAND;
+    ctx.fillStyle = PlanetsConfig.typeSpecific.earthLike.colors?.land || "#228B22";
 
     // Cette boucle crée des "continents" avec du bruit
     for (let y = 0; y < height; y++) {
@@ -1311,7 +1311,7 @@ export default class BinaryPlanet extends Planet {
    */
   generateDetailedGasGiantTexture(ctx, width, height) {
     // Choisir une teinte pour cette planète gazeuse
-    const hue = (this.hashString(this.id) % 60) + 20; // 20-80 (tons jaunes/oranges/rouges)
+    const hue = (this.hashString(this.id || 'default') % 60) + 20; // 20-80 (tons jaunes/oranges/rouges)
 
     // Couleur de base
     ctx.fillStyle = `hsl(${hue}, 70%, 50%)`;
@@ -1365,7 +1365,7 @@ export default class BinaryPlanet extends Planet {
    */
   generateDetailedIceWorldTexture(ctx, width, height) {
     // Base bleuâtre froide
-    ctx.fillStyle = PlanetConfig.COLORS.ICE_WORLD.BASE;
+    ctx.fillStyle = PlanetsConfig.typeSpecific.iceWorld.colors.base;
     ctx.fillRect(0, 0, width, height);
 
     // Générer des crevasses et structures glacées
@@ -1487,7 +1487,7 @@ export default class BinaryPlanet extends Planet {
    */
   generateDetailedToxicTexture(ctx, width, height) {
     // Base verdâtre
-    ctx.fillStyle = PlanetConfig.COLORS.TOXIC.BASE;
+    ctx.fillStyle = PlanetsConfig.typeSpecific.toxic.colors.base;
     ctx.fillRect(0, 0, width, height);
 
     // Générer des motifs toxiques
@@ -1563,7 +1563,7 @@ export default class BinaryPlanet extends Planet {
    */
   generateDetailedDesertTexture(ctx, width, height) {
     // Base ocre/sable
-    ctx.fillStyle = PlanetConfig.COLORS.DESERT.BASE;
+    ctx.fillStyle = PlanetsConfig.typeSpecific.desert.colors.base;
     ctx.fillRect(0, 0, width, height);
 
     // Générer des dunes et variations de terrain

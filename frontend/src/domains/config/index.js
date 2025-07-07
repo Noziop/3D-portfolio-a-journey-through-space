@@ -23,7 +23,6 @@ import { StarsConfig } from '@rendering/models/stars.config';
 import { UIConfig } from '@ui/models/ui.config';
 import { MessageConfig } from '@ui/models/message.config';
 import { PerformanceConfig } from '@core/models/performance.config';
-import PlanetConfig from '@planets/components/PlanetConfig';
 
 // Re-export de toutes les configurations pour maintenir la compatibilité
 export {
@@ -32,7 +31,6 @@ export {
 
   // Planets
   PlanetsConfig,
-  PlanetConfig,  // Ajouté pour inclure la configuration des planètes des composants
 
   // Spaceship
   SpaceshipConfig,

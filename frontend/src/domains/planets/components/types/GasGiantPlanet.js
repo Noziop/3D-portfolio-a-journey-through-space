@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import Planet from '../Planet';
-import PlanetConfig from '../PlanetConfig';
+import { PlanetsConfig } from '@planets/models/planets.config';
 
 /**
  * Classe spécifique pour les planètes géantes gazeuses
@@ -19,7 +19,7 @@ export default class GasGiantPlanet extends Planet {
     this.hasAtmosphere = true;
     this.hasClouds = false; // Intégrés à la texture principale
     this.hasStorms = true;
-    this.rotationSpeed = PlanetConfig.ROTATION.GAS_GIANT; // Rotation rapide
+    this.rotationSpeed = PlanetsConfig.typeSpecific.gasGiant.rotationSpeed.min; // Rotation rapide
 
     // Création du placeholder initial
     this.createPlaceholder();
@@ -38,7 +38,7 @@ export default class GasGiantPlanet extends Planet {
 
     // Couleur de base jaunâtre-orangée
     const material = new THREE.MeshBasicMaterial({
-      color: PlanetConfig.COLORS.GAS_GIANT.BASE
+      color: PlanetsConfig.typeSpecific.gasGiant.colors.base[0].hue
     });
 
     this.mesh = new THREE.Mesh(geometry, material);
@@ -59,7 +59,7 @@ export default class GasGiantPlanet extends Planet {
     );
 
     const atmosphereMaterial = new THREE.MeshBasicMaterial({
-      color: PlanetConfig.COLORS.GAS_GIANT.ATMOSPHERE,
+      color: PlanetsConfig.COLORS.GAS_GIANT.ATMOSPHERE,
       transparent: true,
       opacity: 0.2,
       side: THREE.BackSide
@@ -82,7 +82,7 @@ export default class GasGiantPlanet extends Planet {
 
       this.upgradeToMediumQuality();
       return true;
-    }, PlanetConfig.GENERATION.PRIORITY.HIGH, `gas-upgrade-1-${this.id}`);
+    }, PlanetsConfig.GENERATION.PRIORITY.HIGH, `gas-upgrade-1-${this.id}`);
 
     // Amélioration niveau 2: Texture détaillée et effets
     setTimeout(() => {
@@ -91,8 +91,8 @@ export default class GasGiantPlanet extends Planet {
 
         this.upgradeToHighQuality();
         return true;
-      }, PlanetConfig.GENERATION.PRIORITY.NORMAL, `gas-upgrade-2-${this.id}`);
-    }, PlanetConfig.GENERATION.DELAY.MEDIUM);
+      }, PlanetsConfig.GENERATION.PRIORITY.NORMAL, `gas-upgrade-2-${this.id}`);
+    }, PlanetsConfig.GENERATION.DELAY.MEDIUM);
   }
 
   /**
@@ -169,7 +169,7 @@ export default class GasGiantPlanet extends Planet {
       );
 
       const atmosphereMaterial = new THREE.MeshPhongMaterial({
-        color: PlanetConfig.COLORS.GAS_GIANT.ATMOSPHERE,
+        color: PlanetsConfig.COLORS.GAS_GIANT.ATMOSPHERE,
         transparent: true,
         opacity: 0.3,
         side: THREE.BackSide,
@@ -191,7 +191,7 @@ export default class GasGiantPlanet extends Planet {
    */
   generateSimpleGasTexture(ctx, width, height) {
     // Choisir une couleur de base
-    const baseColor = PlanetConfig.COLORS.GAS_GIANT.BASE;
+    const baseColor = PlanetsConfig.typeSpecific.gasGiant.colors.base[0].hue;
 
     // Calculer la couleur en format RGB
     const colorObj = new THREE.Color(baseColor);
@@ -381,7 +381,7 @@ export default class GasGiantPlanet extends Planet {
    */
   getPlanetHue() {
     // Utiliser l'identifiant unique pour générer une couleur constante
-    const idHash = this.hashString(this.id);
+    const idHash = this.hashString(this.id || 'default');
 
     // Ceinture de couleurs jaune-orange-rouge
     return (idHash % 60) + 20;

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import Planet from '../Planet';
-import PlanetConfig from '../PlanetConfig';
+import { PlanetsConfig } from '@planets/models/planets.config';
 
 /**
  * Classe spécifique pour les planètes océaniques
@@ -20,7 +20,7 @@ export default class OceanicPlanet extends Planet {
     this.hasIslands = Math.random() > 0.3; // 70% de chance d'avoir des îles
     this.atmosphereDensity = 0.4 + Math.random() * 0.6; // Densité de l'atmosphère
     this.waterColor = this.getRandomWaterColor();
-    this.rotationSpeed = PlanetConfig.ROTATION.OCEANIC;
+    this.rotationSpeed = PlanetsConfig.rotationDefaults.oceanic;
 
     // Création du placeholder initial
     this.createPlaceholder();
@@ -84,7 +84,7 @@ export default class OceanicPlanet extends Planet {
 
         this.upgradeToMediumQuality();
         return true;
-      }, PlanetConfig.GENERATION.PRIORITY.HIGH, `binary-upgrade-1-${this.id}`);
+      }, PlanetsConfig.GENERATION.PRIORITY.HIGH, `binary-upgrade-1-${this.id}`);
 
     // Amélioration niveau 2: Océans détaillés, îles, vagues et réflexions
     setTimeout(() => {
@@ -93,8 +93,8 @@ export default class OceanicPlanet extends Planet {
 
         this.upgradeToHighQuality();
         return true;
-      }, PlanetConfig.GENERATION.PRIORITY.NORMAL, `oceanic-upgrade-2-${this.id}`);
-    }, PlanetConfig.GENERATION.DELAY.MEDIUM);
+      }, PlanetsConfig.GENERATION.PRIORITY.NORMAL, `oceanic-upgrade-2-${this.id}`);
+    }, PlanetsConfig.GENERATION.DELAY.MEDIUM);
   }
 
   /**
@@ -963,6 +963,23 @@ export default class OceanicPlanet extends Planet {
    * Retourne une couleur d'eau aléatoire parmi les options disponibles
    */
   getRandomWaterColor() {
+    const config = PlanetsConfig.typeSpecific.OCEANIC.colors;
+    
+    if (!config) {
+      console.warn('⚠️ Configuration oceanic non trouvée, utilisation de fallback');
+      return '#0088cc';
+    }
+    
+    const colors = [config.deepOcean, config.shallowWater, config.islands].filter(Boolean);
+    if (colors.length === 0) {
+      return '#0088cc';
+    }
+    
+    const colorIndex = this.hashString(this.id || 'ocean' || 'default') % colors.length;
+    return colors[colorIndex] || '#0088cc';
+  }
+  
+  getRandomWaterColorOLD() {
     // Palette de couleurs d'eau océanique
     const oceanColors = [
       0x0077be, // Bleu océan
@@ -973,7 +990,7 @@ export default class OceanicPlanet extends Planet {
     ];
 
     // Utiliser l'ID pour obtenir une couleur constante pour cette planète
-    const idHash = this.hashString(this.id);
+    const idHash = this.hashString(this.id || 'default');
     return oceanColors[idHash % oceanColors.length];
   }
 

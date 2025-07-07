@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import Planet from '../Planet';
-import PlanetConfig from '../PlanetConfig';
+import { PlanetsConfig } from '@planets/models/planets.config';
 
 /**
  * Classe spécifique pour les planètes toxiques
@@ -20,7 +20,7 @@ export default class ToxicPlanet extends Planet {
     this.toxicityLevel = 0.7 + Math.random() * 0.3; // Niveau de toxicité (0.7-1.0)
     this.atmosphereDensity = 0.5 + Math.random() * 0.5; // Densité de l'atmosphère toxique
     this.vaporClouds = Math.random() > 0.3; // 70% de chance d'avoir des nuages de vapeur toxique
-    this.rotationSpeed = PlanetConfig.ROTATION.TOXIC;
+    this.rotationSpeed = PlanetsConfig.rotationDefaults.toxic;
 
     // Création du placeholder initial
     this.createPlaceholder();
@@ -39,7 +39,7 @@ export default class ToxicPlanet extends Planet {
 
     // Couleur de base toxique (vert ou jaune acide)
     const material = new THREE.MeshBasicMaterial({
-      color: PlanetConfig.COLORS.TOXIC.BASE
+      color: PlanetsConfig.typeSpecific.toxic.colors.base
     });
 
     this.mesh = new THREE.Mesh(geometry, material);
@@ -60,7 +60,7 @@ export default class ToxicPlanet extends Planet {
     );
 
     const atmosphereMaterial = new THREE.MeshBasicMaterial({
-      color: PlanetConfig.COLORS.TOXIC.ATMOSPHERE,
+      color: 0xaaff66,
       transparent: true,
       opacity: 0.4 * this.atmosphereDensity,
       side: THREE.BackSide
@@ -83,7 +83,7 @@ export default class ToxicPlanet extends Planet {
 
       this.upgradeToMediumQuality();
       return true;
-    }, PlanetConfig.GENERATION.PRIORITY.HIGH, `toxic-upgrade-1-${this.id}`);
+    }, PlanetsConfig.GENERATION.PRIORITY.HIGH, `toxic-upgrade-1-${this.id}`);
 
     // Amélioration niveau 2: Détails avancés et effets visuels toxiques
     setTimeout(() => {
@@ -92,8 +92,8 @@ export default class ToxicPlanet extends Planet {
 
         this.upgradeToHighQuality();
         return true;
-      }, PlanetConfig.GENERATION.PRIORITY.NORMAL, `toxic-upgrade-2-${this.id}`);
-    }, PlanetConfig.GENERATION.DELAY.MEDIUM);
+      }, PlanetsConfig.GENERATION.PRIORITY.NORMAL, `toxic-upgrade-2-${this.id}`);
+    }, PlanetsConfig.GENERATION.DELAY.MEDIUM);
   }
 
   /**
@@ -117,7 +117,7 @@ export default class ToxicPlanet extends Planet {
     if (this.mesh.material) this.mesh.material.dispose();
     this.mesh.material = new THREE.MeshLambertMaterial({
       map: texture,
-      emissive: new THREE.Color(PlanetConfig.COLORS.TOXIC.GLOW),
+      emissive: new THREE.Color(PlanetsConfig.typeSpecific.toxic.colors?.toxic || 0xa2ff44),
       emissiveIntensity: 0.1 * this.toxicityLevel
     });
 
@@ -930,7 +930,7 @@ export default class ToxicPlanet extends Planet {
    */
   getToxicHue() {
     // Utiliser l'identifiant unique pour générer une couleur constante
-    const idHash = this.hashString(this.id);
+    const idHash = this.hashString(this.id || 'default');
 
     // Palette de couleurs toxiques
     const toxicHues = [
@@ -949,7 +949,7 @@ export default class ToxicPlanet extends Planet {
    */
   getToxicAtmosphereColor() {
     // Utiliser l'identifiant unique pour générer une couleur constante
-    const idHash = this.hashString(this.id);
+    const idHash = this.hashString(this.id || 'default');
 
     // Palette de couleurs d'atmosphère toxique
     const atmosphereColors = [
@@ -968,7 +968,7 @@ export default class ToxicPlanet extends Planet {
    */
   getToxicGlowColor() {
     // Utiliser l'identifiant unique pour générer une couleur constante
-    const idHash = this.hashString(this.id);
+    const idHash = this.hashString(this.id || 'default');
 
     // Palette de couleurs de lueur toxique
     const glowColors = [

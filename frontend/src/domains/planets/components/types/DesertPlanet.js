@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import Planet from '../Planet';
-import PlanetConfig from '../PlanetConfig';
+import { PlanetsConfig } from '@planets/models/planets.config';
 
 /**
  * Classe spécifique pour les planètes désertiques
@@ -19,7 +19,7 @@ export default class DesertPlanet extends Planet {
     this.hasAtmosphere = true;
     this.hasDunes = true;
     this.hasMesas = Math.random() > 0.5;  // 50% de chance d'avoir des mesas (formations rocheuses)
-    this.rotationSpeed = PlanetConfig.ROTATION.DEFAULT;
+    this.rotationSpeed = PlanetsConfig.rotationDefaults.default;
 
     // Variation de couleur (de jaune pâle à orange-rouge)
     this.sandHue = Math.random() * 0.1 + 0.08; // Entre 0.08 et 0.18 (jaune-orange)
@@ -41,7 +41,7 @@ export default class DesertPlanet extends Planet {
 
     // Couleur de base sable pour une planète désertique
     const material = new THREE.MeshBasicMaterial({
-      color: PlanetConfig.COLORS.DESERT.BASE
+      color: PlanetsConfig.typeSpecific.desert.colors.base
     });
 
     this.mesh = new THREE.Mesh(geometry, material);
@@ -62,7 +62,7 @@ export default class DesertPlanet extends Planet {
     );
 
     const atmosphereMaterial = new THREE.MeshBasicMaterial({
-      color: PlanetConfig.COLORS.DESERT.ATMOSPHERE,
+      color: PlanetsConfig.typeSpecific.desert.atmosphere || 0xcccccc,
       transparent: true,
       opacity: 0.2,
       side: THREE.BackSide
@@ -85,7 +85,7 @@ export default class DesertPlanet extends Planet {
 
       this.upgradeToMediumQuality();
       return true;
-    }, PlanetConfig.GENERATION.PRIORITY.HIGH, `desert-upgrade-1-${this.id}`);
+    }, PlanetsConfig.GENERATION.PRIORITY.HIGH, `desert-upgrade-1-${this.id}`);
 
     // Amélioration niveau 2: Texture détaillée et effets
     setTimeout(() => {
@@ -94,8 +94,8 @@ export default class DesertPlanet extends Planet {
 
         this.upgradeToHighQuality();
         return true;
-      }, PlanetConfig.GENERATION.PRIORITY.NORMAL, `desert-upgrade-2-${this.id}`);
-    }, PlanetConfig.GENERATION.DELAY.MEDIUM);
+      }, PlanetsConfig.GENERATION.PRIORITY.NORMAL, `desert-upgrade-2-${this.id}`);
+    }, PlanetsConfig.GENERATION.DELAY.MEDIUM);
   }
 
   /**
@@ -192,7 +192,7 @@ export default class DesertPlanet extends Planet {
       );
 
       const atmosphereMaterial = new THREE.MeshPhongMaterial({
-        color: PlanetConfig.COLORS.DESERT.ATMOSPHERE,
+        color: PlanetsConfig.COLORS.DESERT.ATMOSPHERE,
         transparent: true,
         opacity: 0.2,
         side: THREE.BackSide,
@@ -358,7 +358,7 @@ export default class DesertPlanet extends Planet {
    */
   generateSimpleDesertTexture(ctx, width, height) {
     // Remplir avec la couleur de base sable
-    ctx.fillStyle = PlanetConfig.COLORS.DESERT.BASE;
+    ctx.fillStyle = PlanetsConfig.typeSpecific.desert.colors.base;
     ctx.fillRect(0, 0, width, height);
 
     // Ajouter des variations de couleur pour le sable
@@ -401,7 +401,7 @@ export default class DesertPlanet extends Planet {
    */
   generateDetailedDesertTexture(ctx, width, height) {
     // Remplir avec la couleur de base sable
-    ctx.fillStyle = PlanetConfig.COLORS.DESERT.BASE;
+    ctx.fillStyle = PlanetsConfig.typeSpecific.desert.colors.base;
     ctx.fillRect(0, 0, width, height);
 
     // Générer une surface désertique avec du bruit Perlin

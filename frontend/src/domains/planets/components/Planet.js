@@ -3,7 +3,7 @@
  * Gère le cycle de vie et la structure commune à toutes les planètes
  */
 import * as THREE from 'three';
-import PlanetConfig from './PlanetConfig';
+import { PlanetsConfig } from '@planets/models/planets.config';
 import TaskQueue from './TaskQueue';
 
 export default class Planet {
@@ -16,8 +16,8 @@ export default class Planet {
   constructor(type, position, size = null) {
     this.type = type;
     this.position = position.clone();
-    this.specs = PlanetConfig.getSpecsForType(type);
-    this.size = size || PlanetConfig.getRandomSizeForType(type);
+    this.specs = PlanetsConfig.typeSpecific[type];
+    this.size = size ?? PlanetFactory.getRandomSizeForType(type);
 
     // Propriétés de la planète
     this.rotationSpeed = 0.0005 + Math.random() * 0.002; // Vitesse de rotation aléatoire
@@ -35,6 +35,21 @@ export default class Planet {
 
     // Initialisation immédiate du placeholder
     this.createPlaceholder();
+  }
+
+  /**
+   * Génère un hash simple à partir d'une chaîne
+   */
+  hashString(str) {
+    if (!str || typeof str !== 'string') return 0;
+    
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+      const char = str.charCodeAt(i);
+      hash = ((hash << 5) - hash) + char;
+      hash = hash & hash; // Convert to 32bit integer
+    }
+    return Math.abs(hash);
   }
 
   /**
@@ -66,7 +81,7 @@ export default class Planet {
    */
   createPlaceholder() {
     // Création d'une sphère très basique
-    const resolution = PlanetConfig.GENERATION.GEOMETRY_RESOLUTION.PLACEHOLDER;
+    const resolution = { segments: 8 };
     const geometry = new THREE.SphereGeometry(this.size, resolution.segments, resolution.segments);
 
     // Matériau minimaliste avec la couleur de base
@@ -126,10 +141,10 @@ export default class Planet {
 
       this.taskQueue.addTask(
         () => this.upgradeToBasic(),
-        PlanetConfig.GENERATION.PRIORITY.NORMAL,
+        2,
         `upgrade-to-basic-${this.type}`
       );
-    }, PlanetConfig.GENERATION.DELAY.PLACEHOLDER_TO_BASIC);
+    }, 800);
   }
 
   /**
@@ -139,7 +154,7 @@ export default class Planet {
     if (!this.mesh) return; // La planète a peut-être été détruite
 
     // Améliorer la géométrie
-    const resolution = PlanetConfig.GENERATION.GEOMETRY_RESOLUTION.BASIC;
+    const resolution = { segments: 16 };
     const newGeometry = new THREE.SphereGeometry(
       this.size,
       resolution.segments,
@@ -168,10 +183,10 @@ export default class Planet {
 
       this.taskQueue.addTask(
         () => this.upgradeToTextured(),
-        PlanetConfig.GENERATION.PRIORITY.LOW,
+        1,
         `upgrade-to-textured-${this.type}`
       );
-    }, PlanetConfig.GENERATION.DELAY.BASIC_TO_TEXTURED);
+    }, 1500);
   }
 
   /**
@@ -204,7 +219,7 @@ export default class Planet {
       this.scheduleDetailedUpgrade();
 
       return true;
-    }, PlanetConfig.GENERATION.PRIORITY.LOW, `create-texture-${this.type}`);
+    }, 1, `create-texture-${this.type}`);
   }
 
   /**
@@ -225,7 +240,7 @@ export default class Planet {
 
     // Créer une nouvelle atmosphère améliorée
     if (this.specs.features.includes('atmosphere')) {
-      const resolution = PlanetConfig.GENERATION.GEOMETRY_RESOLUTION.STANDARD;
+      const resolution = { segments: 24 };
       const atmosphereGeometry = new THREE.SphereGeometry(
         this.size * 1.05,
         resolution.segments,
@@ -255,10 +270,10 @@ export default class Planet {
 
       this.taskQueue.addTask(
         () => this.upgradeToDetailed(),
-        PlanetConfig.GENERATION.PRIORITY.LOW,
+        1,
         `upgrade-to-detailed-${this.type}`
       );
-    }, PlanetConfig.GENERATION.DELAY.TEXTURED_TO_DETAILED);
+    }, 2500);
   }
 
   /**
@@ -268,7 +283,7 @@ export default class Planet {
     if (!this.mesh) return false;
 
     // Géométrie détaillée
-    const resolution = PlanetConfig.GENERATION.GEOMETRY_RESOLUTION.DETAILED;
+    const resolution = { segments: 32 };
     const newGeometry = new THREE.SphereGeometry(
       this.size,
       resolution.segments,
@@ -303,7 +318,7 @@ export default class Planet {
       this.developmentStage = 'detailed';
 
       return true;
-    }, PlanetConfig.GENERATION.PRIORITY.LOW, `create-detail-${this.type}`);
+    }, 1, `create-detail-${this.type}`);
   }
 
   /**
@@ -354,7 +369,7 @@ export default class Planet {
    * @returns {HTMLCanvasElement} Canvas contenant la texture
    */
   createBaseTexture() {
-    const resolution = PlanetConfig.GENERATION.TEXTURE_RESOLUTION.BASIC;
+    const resolution = { width: 256, height: 128 };
     const canvas = document.createElement('canvas');
     canvas.width = resolution.width;
     canvas.height = resolution.height;
@@ -408,7 +423,7 @@ export default class Planet {
   createDetailedTexture() {
     // Utiliser le canvas de base par défaut
     // Les sous-classes surchargeront cette méthode pour des textures spécifiques
-    const resolution = PlanetConfig.GENERATION.TEXTURE_RESOLUTION.DETAILED;
+    const resolution = { width: 1024, height: 512 };
     const canvas = document.createElement('canvas');
     canvas.width = resolution.width;
     canvas.height = resolution.height;
@@ -561,5 +576,71 @@ export default class Planet {
     // Supprimer les références
     this.mesh = null;
     this.childObjects = [];
+  }
+
+  /**
+   * Méthode utilitaire pour accéder aux propriétés de configuration de manière sécurisée
+   */
+  getConfigProperty(path, fallback = null) {
+    try {
+      const config = PlanetsConfig.typeSpecific[this.type];
+      if (!config) return fallback;
+      
+      return path.split('.').reduce((obj, key) => obj?.[key], config) ?? fallback;
+    } catch (error) {
+      console.warn(`Erreur accès config ${this.type}.${path}:`, error);
+      return fallback;
+    }
+  }
+
+  /**
+   * Récupère les couleurs de manière sécurisée
+   */
+  getColors() {
+    return this.getConfigProperty('colors', {
+      base: '#888888',
+      atmosphere: 0xaaaaaa
+    });
+  }
+
+  /**
+   * Récupère les paramètres d'atmosphère
+   */
+  getAtmosphereParams() {
+    return this.getConfigProperty('atmosphereParams', {
+      color: 0xaaaaaa,
+      opacity: 0.2,
+      size: 1.025
+    });
+  }
+
+  /**
+   * Méthode hashString sécurisée
+   */
+  hashString(str = '') {
+    if (typeof str !== 'string') str = String(str);
+    
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+      const char = str.charCodeAt(i);
+      hash = ((hash << 5) - hash) + char;
+      hash = hash & hash;
+    }
+    return Math.abs(hash);
+  }
+
+  /**
+   * Récupère une taille aléatoire pour ce type de planète
+   */
+  getRandomSizeForType(type = this.type) {
+    const sizeConfig = PlanetsConfig.sizes?.[type];
+    
+    if (!sizeConfig) {
+      console.warn(`Taille non définie pour ${type}, utilisation d'earthLike`);
+      const fallback = PlanetsConfig.sizes?.earthLike || { min: 18, max: 25 };
+      return fallback.min + Math.random() * (fallback.max - fallback.min);
+    }
+    
+    return sizeConfig.min + Math.random() * (sizeConfig.max - sizeConfig.min);
   }
 }

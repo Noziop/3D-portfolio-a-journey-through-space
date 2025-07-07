@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import Planet from '../Planet';
-import PlanetConfig from '../PlanetConfig';
+import { PlanetsConfig } from '@planets/models/planets.config';
 
 /**
  * Classe spécifique pour les planètes de lave
@@ -19,7 +19,7 @@ export default class LavaWorldPlanet extends Planet {
     this.hasAtmosphere = true;
     this.hasLavaFlows = true;
     this.hasVolcanoes = Math.random() > 0.3;  // 70% de chance d'avoir des volcans visibles
-    this.rotationSpeed = PlanetConfig.ROTATION.LAVA_WORLD;
+    this.rotationSpeed = PlanetsConfig.rotationDefaults.lava_world;
 
     // Luminance interne pour l'effet de lave
     this.glowIntensity = 0.4 + Math.random() * 0.5;
@@ -41,7 +41,7 @@ export default class LavaWorldPlanet extends Planet {
 
     // Couleur de base rouge-orangé pour une planète de lave
     const material = new THREE.MeshBasicMaterial({
-      color: PlanetConfig.COLORS.LAVA_WORLD.BASE || 0xff3300
+      color: PlanetsConfig.typeSpecific.lavaWorld.colors.base || 0xff3300
       // MeshBasicMaterial ne supporte pas les propriétés emissive/emissiveIntensity
     });
 
@@ -66,7 +66,7 @@ export default class LavaWorldPlanet extends Planet {
     );
 
     const atmosphereMaterial = new THREE.MeshBasicMaterial({
-      color: PlanetConfig.COLORS.LAVA_WORLD.ATMOSPHERE,
+      color: PlanetsConfig.COLORS.LAVA_WORLD.ATMOSPHERE,
       transparent: true,
       opacity: 0.3,
       side: THREE.BackSide
@@ -87,7 +87,7 @@ export default class LavaWorldPlanet extends Planet {
     );
 
     const glowMaterial = new THREE.MeshBasicMaterial({
-      color: PlanetConfig.COLORS.LAVA_WORLD.GLOW || 0xff6600,
+      color: PlanetsConfig.COLORS.LAVA_WORLD.GLOW || 0xff6600,
       transparent: true,
       opacity: 0.15 * this.glowIntensity,
       side: THREE.BackSide,
@@ -111,7 +111,7 @@ export default class LavaWorldPlanet extends Planet {
 
       this.upgradeToMediumQuality();
       return true;
-    }, PlanetConfig.GENERATION.PRIORITY.HIGH, `lava-upgrade-1-${this.id}`);
+    }, PlanetsConfig.GENERATION.PRIORITY.HIGH, `lava-upgrade-1-${this.id}`);
 
     // Amélioration niveau 2: Texture détaillée et effets
     setTimeout(() => {
@@ -120,8 +120,8 @@ export default class LavaWorldPlanet extends Planet {
 
         this.upgradeToHighQuality();
         return true;
-      }, PlanetConfig.GENERATION.PRIORITY.NORMAL, `lava-upgrade-2-${this.id}`);
-    }, PlanetConfig.GENERATION.DELAY.MEDIUM);
+      }, PlanetsConfig.GENERATION.PRIORITY.NORMAL, `lava-upgrade-2-${this.id}`);
+    }, PlanetsConfig.GENERATION.DELAY.MEDIUM);
 
     // Amélioration niveau 3: Animation de lave (optionnel)
     setTimeout(() => {
@@ -130,8 +130,8 @@ export default class LavaWorldPlanet extends Planet {
 
         this.initLavaAnimation();
         return true;
-      }, PlanetConfig.GENERATION.PRIORITY.LOW, `lava-animation-${this.id}`);
-    }, PlanetConfig.GENERATION.DELAY.LONG);
+      }, PlanetsConfig.GENERATION.PRIORITY.LOW, `lava-animation-${this.id}`);
+    }, PlanetsConfig.GENERATION.DELAY.LONG);
   }
 
   /**
@@ -163,7 +163,7 @@ export default class LavaWorldPlanet extends Planet {
     if (this.mesh.material) this.mesh.material.dispose();
     this.mesh.material = new THREE.MeshLambertMaterial({
       map: texture,
-      emissive: PlanetConfig.COLORS.LAVA_WORLD.EMISSION,
+      emissive: PlanetsConfig.COLORS.LAVA_WORLD.EMISSION,
       emissiveMap: emissiveMap,
       emissiveIntensity: this.glowIntensity
     });
@@ -215,7 +215,7 @@ export default class LavaWorldPlanet extends Planet {
       map: texture,
       bumpMap: bumpMap,
       bumpScale: 2.0,
-      emissive: PlanetConfig.COLORS.LAVA_WORLD.EMISSION,
+      emissive: PlanetsConfig.COLORS.LAVA_WORLD.EMISSION,
       emissiveMap: emissiveMap,
       emissiveIntensity: this.glowIntensity,
       shininess: 30,
@@ -245,7 +245,7 @@ export default class LavaWorldPlanet extends Planet {
       );
 
       const newAtmosphereMaterial = new THREE.MeshPhongMaterial({
-        color: PlanetConfig.COLORS.LAVA_WORLD.ATMOSPHERE || 0xff9966,
+        color: PlanetsConfig.COLORS.LAVA_WORLD.ATMOSPHERE || 0xff9966,
         transparent: true,
         opacity: 0.3,
         side: THREE.BackSide,
@@ -270,7 +270,7 @@ export default class LavaWorldPlanet extends Planet {
       );
 
       const newGlowMaterial = new THREE.MeshBasicMaterial({
-        color: PlanetConfig.COLORS.LAVA_WORLD.GLOW || 0xff6600,
+        color: PlanetsConfig.COLORS.LAVA_WORLD.GLOW || 0xff6600,
         transparent: true,
         opacity: 0.2 * this.glowIntensity,
         side: THREE.BackSide,
@@ -484,11 +484,11 @@ export default class LavaWorldPlanet extends Planet {
    */
   generateSimpleLavaTexture(ctx, width, height) {
     // Remplir avec la couleur de base rocheuse
-    ctx.fillStyle = PlanetConfig.COLORS.LAVA_WORLD.ROCK;
+    ctx.fillStyle = PlanetsConfig.COLORS.LAVA_WORLD.ROCK;
     ctx.fillRect(0, 0, width, height);
 
     // Ajouter quelques coulées de lave simples
-    const lavaColor = PlanetConfig.COLORS.LAVA_WORLD.LAVA;
+    const lavaColor = PlanetsConfig.COLORS.LAVA_WORLD.LAVA;
     ctx.fillStyle = lavaColor;
 
     // Générer des bandes de lave aléatoires
@@ -595,7 +595,7 @@ export default class LavaWorldPlanet extends Planet {
    */
   generateDetailedLavaTexture(ctx, width, height) {
     // Remplir avec la couleur de base rocheuse
-    ctx.fillStyle = PlanetConfig.COLORS.LAVA_WORLD.ROCK;
+    ctx.fillStyle = PlanetsConfig.COLORS.LAVA_WORLD.ROCK;
     ctx.fillRect(0, 0, width, height);
 
     // Générer une surface rocheuse avec du bruit Perlin

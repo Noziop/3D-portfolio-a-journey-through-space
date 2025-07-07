@@ -1,7 +1,7 @@
 // filepath: /volume1/Dev/projects/portfolio/frontend/src/components/three/planets/types/ArtificialPlanet.js
 import * as THREE from 'three';
 import Planet from '../Planet';
-import PlanetConfig from '../PlanetConfig';
+import { PlanetsConfig } from '@planets/models/planets.config';
 
 /**
  * Classe spécifique pour les planètes artificielles de type Coruscant
@@ -23,7 +23,7 @@ export default class ArtificialPlanet extends Planet {
     this.hasStructures = true;
 
     // Rotation légèrement plus lente que la Terre (infrastructure plus massive)
-    this.rotationSpeed = PlanetConfig.ROTATION.EARTH_LIKE * 0.7;
+    this.rotationSpeed = PlanetsConfig.typeSpecific.earthLike.rotationSpeed.min * 0.7;
 
     // Initialiser avec un placeholder
     this.createPlaceholder();
@@ -87,7 +87,7 @@ export default class ArtificialPlanet extends Planet {
 
         this.upgradeToMediumQuality();
         return true;
-      }, PlanetConfig.GENERATION.PRIORITY.HIGH, `binary-upgrade-1-${this.id}`);
+      }, PlanetsConfig.GENERATION.PRIORITY.HIGH, `binary-upgrade-1-${this.id}`);
 
     // Amélioration niveau 2: Textures et structures
     setTimeout(() => {
@@ -96,8 +96,8 @@ export default class ArtificialPlanet extends Planet {
 
         this.upgradeToHighQuality();
         return true;
-      }, PlanetConfig.GENERATION.PRIORITY.NORMAL, `artificial-upgrade-2-${this.id}`);
-    }, PlanetConfig.GENERATION.DELAY.MEDIUM);
+      }, PlanetsConfig.GENERATION.PRIORITY.NORMAL, `artificial-upgrade-2-${this.id}`);
+    }, PlanetsConfig.GENERATION.DELAY.MEDIUM);
   }
 
   /**

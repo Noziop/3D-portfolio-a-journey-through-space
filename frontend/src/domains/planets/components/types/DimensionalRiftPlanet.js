@@ -1,7 +1,7 @@
 // filepath: /volume1/Dev/projects/portfolio/frontend/src/components/three/planets/types/DimensionalRiftPlanet.js
 import * as THREE from 'three';
 import Planet from '../Planet';
-import PlanetConfig from '../PlanetConfig';
+import { PlanetsConfig } from '@planets/models/planets.config';
 
 /**
  * Classe spécifique pour les failles dimensionnelles
@@ -18,7 +18,7 @@ export default class DimensionalRiftPlanet extends Planet {
 
     // Propriétés spécifiques à la faille dimensionnelle
     this.isRift = true;
-    this.rotationSpeed = PlanetConfig.ROTATION.DIMENSIONAL_RIFT;
+    this.rotationSpeed = PlanetsConfig.rotationDefaults.dimensional_rift;
     this.pulseSpeed = 0.5 + Math.random() * 0.5;
     this.pulseAmplitude = 0.1 + Math.random() * 0.1;
     this.energyFlowSpeed = 0.2 + Math.random() * 0.3;
@@ -125,7 +125,7 @@ export default class DimensionalRiftPlanet extends Planet {
 
       this.upgradeToMediumQuality();
       return true;
-    }, PlanetConfig.GENERATION.PRIORITY.HIGH, `rift-upgrade-1-${this.id}`);
+    }, PlanetsConfig.GENERATION.PRIORITY.HIGH, `rift-upgrade-1-${this.id}`);
 
     // Amélioration niveau 2: Effets avancés et particules
     setTimeout(() => {
@@ -134,8 +134,8 @@ export default class DimensionalRiftPlanet extends Planet {
 
         this.upgradeToHighQuality();
         return true;
-      }, PlanetConfig.GENERATION.PRIORITY.NORMAL, `rift-upgrade-2-${this.id}`);
-    }, PlanetConfig.GENERATION.DELAY.MEDIUM);
+      }, PlanetsConfig.GENERATION.PRIORITY.NORMAL, `rift-upgrade-2-${this.id}`);
+    }, PlanetsConfig.GENERATION.DELAY.MEDIUM);
   }
 
   /**

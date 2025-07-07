@@ -6,7 +6,13 @@ import { fileURLToPath, URL } from 'node:url'
 export default defineConfig({
   plugins: [vue()],
   server: {
-    allowedHosts: ['www.fassih.fr']
+    allowedHosts: ['www.fassih.fr'],
+    host: '0.0.0.0', // Permet d'accéder au serveur depuis d'autres appareils sur le réseau local
+    port: 5173, // Port par défaut de Vite
+    strictPort: true, // Échoue si le port est déjà utilisé
+    hmr: {
+      protocol: 'wss', // Utilise WebSocket pour le rechargement à chaud
+    },
   },
   resolve: {
     alias: {

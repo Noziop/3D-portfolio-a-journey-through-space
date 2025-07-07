@@ -112,6 +112,7 @@ export const PlanetsConfig = {
     iceWorld: { min: 18, max: 25 },
     lavaWorld: { min: 18, max: 25 },
     desert: { min: 18, max: 25 },
+    dimensionalRift: { min: 20, max: 30 },
     oceanic: { min: 18, max: 25 },
     toxic: { min: 18, max: 25 },
     volcanic: { min: 18, max: 25 },
@@ -477,5 +478,20 @@ export const PlanetsConfig = {
     },
     collisionRadius: 1.05, // Multiplicateur du rayon visible pour les collisions
     gravityMultiplier: 1.0
+  }
+};
+
+// Extensions de compatibilité pour les anciennes références
+export const PlanetsConfigCompat = {
+  ...PlanetsConfig,
+  // Ajout de propriétés de compatibilité pour éviter les undefined
+  getAtmosphereColor: (type) => {
+    return PlanetsConfig.typeSpecific[type]?.atmosphereParams?.color || 0x888888;
+  },
+  getBaseColor: (type) => {
+    const config = PlanetsConfig.typeSpecific[type];
+    if (config?.colors?.base) return config.colors.base;
+    if (config?.colors?.ocean) return config.colors.ocean;
+    return '#888888';
   }
 };

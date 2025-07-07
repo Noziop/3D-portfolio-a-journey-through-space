@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import Planet from '../Planet';
-import PlanetConfig from '../PlanetConfig';
+import { PlanetsConfig } from '@planets/models/planets.config';
 
 /**
  * Classe spécifique pour les planètes volcaniques
@@ -18,14 +18,14 @@ export default class VolcanicPlanet extends Planet {
     // Propriétés spécifiques aux planètes volcaniques
     this.hasAtmosphere = true;
     this.hasClouds = true; // Nuages de cendres
-    this.rotationSpeed = PlanetConfig.ROTATION.DEFAULT;
+    this.rotationSpeed = PlanetsConfig.rotationDefaults.default;
 
-    // Définir des couleurs de lave par défaut si elles ne sont pas dans PlanetConfig
+    // Définir des couleurs de lave par défaut si elles ne sont pas dans PlanetsConfig
     this.volcanicColors = {
-      SURFACE: PlanetConfig.COLORS.VOLCANIC.SURFACE || '#550000',
-      LAVA: PlanetConfig.COLORS.VOLCANIC.LAVA || '#ff3300',
-      LAVA_BRIGHT: PlanetConfig.COLORS.VOLCANIC.LAVA_BRIGHT || '#ffaa00',
-      LAVA_DARK: PlanetConfig.COLORS.VOLCANIC.LAVA_DARK || '#992200'
+      SURFACE: PlanetsConfig.COLORS.VOLCANIC.SURFACE || '#550000',
+      LAVA: PlanetsConfig.COLORS.VOLCANIC.LAVA || '#ff3300',
+      LAVA_BRIGHT: PlanetsConfig.COLORS.VOLCANIC.LAVA_BRIGHT || '#ffaa00',
+      LAVA_DARK: PlanetsConfig.COLORS.VOLCANIC.LAVA_DARK || '#992200'
     };
 
     // Propriétés pour les éruptions
@@ -50,7 +50,7 @@ export default class VolcanicPlanet extends Planet {
 
     // Couleur de base rouge-foncé pour une planète volcanique
     const material = new THREE.MeshBasicMaterial({
-      color: PlanetConfig.COLORS.VOLCANIC.BASE
+      color: PlanetsConfig.typeSpecific.volcanic.colors.base
     });
 
     this.mesh = new THREE.Mesh(geometry, material);
@@ -71,7 +71,7 @@ export default class VolcanicPlanet extends Planet {
     );
 
     const atmosphereMaterial = new THREE.MeshBasicMaterial({
-      color: PlanetConfig.COLORS.VOLCANIC.ATMOSPHERE,
+      color: PlanetsConfig.COLORS.VOLCANIC.ATMOSPHERE,
       transparent: true,
       opacity: 0.3,
       side: THREE.BackSide
@@ -95,7 +95,7 @@ export default class VolcanicPlanet extends Planet {
 
       this.upgradeToMediumQuality();
       return true;
-    }, PlanetConfig.GENERATION.PRIORITY.HIGH, `volcanic-upgrade-1-${this.id}`);
+    }, PlanetsConfig.GENERATION.PRIORITY.HIGH, `volcanic-upgrade-1-${this.id}`);
 
     // Amélioration niveau 2: Textures et effets
     setTimeout(() => {
@@ -104,8 +104,8 @@ export default class VolcanicPlanet extends Planet {
 
         this.upgradeToHighQuality();
         return true;
-      }, PlanetConfig.GENERATION.PRIORITY.NORMAL, `volcanic-upgrade-2-${this.id}`);
-    }, PlanetConfig.GENERATION.DELAY.MEDIUM);
+      }, PlanetsConfig.GENERATION.PRIORITY.NORMAL, `volcanic-upgrade-2-${this.id}`);
+    }, PlanetsConfig.GENERATION.DELAY.MEDIUM);
   }
 
   /**
@@ -129,7 +129,7 @@ export default class VolcanicPlanet extends Planet {
     if (this.mesh.material) this.mesh.material.dispose();
     this.mesh.material = new THREE.MeshLambertMaterial({
       map: texture,
-      emissive: new THREE.Color(PlanetConfig.COLORS.VOLCANIC.LAVA),
+      emissive: new THREE.Color(PlanetsConfig.COLORS.VOLCANIC.LAVA),
       emissiveIntensity: 0.2
     });
 
@@ -180,7 +180,7 @@ export default class VolcanicPlanet extends Planet {
       map: texture,
       bumpMap: bumpMap,
       bumpScale: 1.5,
-      emissive: new THREE.Color(PlanetConfig.COLORS.VOLCANIC.LAVA),
+      emissive: new THREE.Color(PlanetsConfig.COLORS.VOLCANIC.LAVA),
       emissiveMap: emissiveMap,
       emissiveIntensity: 0.6,
       shininess: 20
@@ -544,7 +544,7 @@ export default class VolcanicPlanet extends Planet {
       );
 
       const atmosphereMaterial = new THREE.MeshPhongMaterial({
-        color: PlanetConfig.COLORS.VOLCANIC.ATMOSPHERE,
+        color: PlanetsConfig.COLORS.VOLCANIC.ATMOSPHERE,
         transparent: true,
         opacity: 0.3 * intensity,
         side: THREE.BackSide,

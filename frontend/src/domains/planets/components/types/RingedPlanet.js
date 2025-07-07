@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import Planet from '../Planet';
-import PlanetConfig from '../PlanetConfig';
+import { PlanetsConfig } from '@planets/models/planets.config';
 
 /**
  * Classe spécifique pour les planètes à anneaux (comme Saturne)
@@ -20,7 +20,7 @@ export default class RingedPlanet extends Planet {
     this.ringsScale = 1.8 + Math.random() * 0.5; // Échelle des anneaux (entre 1.8 et 2.3 fois la taille de la planète)
     this.ringsThickness = 0.01 + Math.random() * 0.02; // Épaisseur relative des anneaux
     this.ringsTilt = Math.random() * 0.3 + 0.1; // Inclinaison des anneaux (0.1 à 0.4 radians)
-    this.rotationSpeed = PlanetConfig.ROTATION.RINGED;
+    this.rotationSpeed = PlanetsConfig.rotationDefaults.ringed;
 
     // Création du placeholder initial
     this.createPlaceholder();
@@ -39,7 +39,7 @@ export default class RingedPlanet extends Planet {
 
     // Couleur de base pour une planète à anneaux (généralement des tons pastel)
     const material = new THREE.MeshBasicMaterial({
-      color: PlanetConfig.COLORS.RINGED.BASE
+      color: PlanetsConfig.typeSpecific.ringed.color || 0xcccccc,
     });
 
     this.mesh = new THREE.Mesh(geometry, material);
@@ -60,7 +60,7 @@ export default class RingedPlanet extends Planet {
 
     // Matériau simple pour les anneaux
     const ringMaterial = new THREE.MeshBasicMaterial({
-      color: PlanetConfig.COLORS.RINGED.RINGS || 0xcccccc,
+      color: PlanetsConfig.typeSpecific.ringed.rings?.colorVariations?.[0]?.base || 0xccaa88 || 0xcccccc,
       side: THREE.DoubleSide,
       transparent: true,
       opacity: 0.7
@@ -90,7 +90,7 @@ export default class RingedPlanet extends Planet {
 
       this.upgradeToMediumQuality();
       return true;
-    }, PlanetConfig.GENERATION.PRIORITY.HIGH, `ringed-upgrade-1-${this.id}`);
+    }, PlanetsConfig.GENERATION.PRIORITY.HIGH, `ringed-upgrade-1-${this.id}`);
 
     // Amélioration niveau 2: Texture détaillée et anneaux complexes
     setTimeout(() => {
@@ -99,8 +99,8 @@ export default class RingedPlanet extends Planet {
 
         this.upgradeToHighQuality();
         return true;
-      }, PlanetConfig.GENERATION.PRIORITY.NORMAL, `ringed-upgrade-2-${this.id}`);
-    }, PlanetConfig.GENERATION.DELAY.MEDIUM);
+      }, PlanetsConfig.GENERATION.PRIORITY.NORMAL, `ringed-upgrade-2-${this.id}`);
+    }, PlanetsConfig.GENERATION.DELAY.MEDIUM);
   }
 
   /**
@@ -225,7 +225,7 @@ export default class RingedPlanet extends Planet {
     this.upgradeRingsToHigh();
 
     // Ajouter une atmosphère légère si la planète est assez grande
-    if (this.size >= PlanetConfig.SIZES.RINGED.MIN * 1.5) {
+    if (this.size >= PlanetsConfig.sizes.ringed.MIN * 1.5) {
       this.addSimpleAtmosphere();
     }
   }
@@ -294,7 +294,7 @@ export default class RingedPlanet extends Planet {
     );
 
     const atmosphereMaterial = new THREE.MeshBasicMaterial({
-      color: PlanetConfig.COLORS.RINGED.ATMOSPHERE,
+      color: PlanetsConfig.typeSpecific.ringed.atmosphereParams?.color || 0xffffcc,
       transparent: true,
       opacity: 0.15,
       side: THREE.BackSide
@@ -650,7 +650,7 @@ export default class RingedPlanet extends Planet {
    */
   getPlanetHue() {
     // Utiliser l'identifiant unique pour générer une couleur constante
-    const idHash = this.hashString(this.id);
+    const idHash = this.hashString(this.id || 'default');
 
     // Utiliser une palette de couleurs pastels/saturées pour les planètes à anneaux
     // Jaune, beige, brun clair, orange pâle comme Saturne

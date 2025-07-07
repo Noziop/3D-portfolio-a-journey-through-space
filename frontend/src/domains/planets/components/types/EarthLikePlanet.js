@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import Planet from '../Planet';
-import PlanetConfig from '../PlanetConfig';
+import { PlanetsConfig } from '@planets/models/planets.config';
 
 /**
  * Classe spécifique pour les planètes de type Terre
@@ -19,7 +19,7 @@ export default class EarthLikePlanet extends Planet {
     this.hasAtmosphere = true;
     this.hasClouds = true;
     this.hasOceans = true;
-    this.rotationSpeed = PlanetConfig.ROTATION.EARTH_LIKE;
+    this.rotationSpeed = PlanetsConfig.typeSpecific.earthLike.rotationSpeed.min;
 
     // Initialiser avec un placeholder
     this.createPlaceholder();
@@ -38,7 +38,7 @@ export default class EarthLikePlanet extends Planet {
 
     // Couleur de base bleutée pour une planète terrestre
     const material = new THREE.MeshBasicMaterial({
-      color: PlanetConfig.COLORS.EARTH_LIKE.BASE
+      color: PlanetsConfig.typeSpecific.earthLike.colors.land
     });
 
     this.mesh = new THREE.Mesh(geometry, material);
@@ -59,7 +59,7 @@ export default class EarthLikePlanet extends Planet {
     );
 
     const atmosphereMaterial = new THREE.MeshBasicMaterial({
-      color: PlanetConfig.COLORS.EARTH_LIKE.ATMOSPHERE,
+      color: PlanetsConfig.typeSpecific.earthLike.atmosphereParams.color,
       transparent: true,
       opacity: 0.2,
       side: THREE.BackSide
@@ -83,7 +83,7 @@ export default class EarthLikePlanet extends Planet {
 
       this.upgradeToMediumQuality();
       return true;
-    }, PlanetConfig.GENERATION.PRIORITY.HIGH, `earth-upgrade-1-${this.id}`);
+    }, PlanetsConfig.GENERATION.PRIORITY.HIGH, `earth-upgrade-1-${this.id}`);
 
     // Amélioration niveau 2: Textures et nuages
     setTimeout(() => {
@@ -92,8 +92,8 @@ export default class EarthLikePlanet extends Planet {
 
         this.upgradeToHighQuality();
         return true;
-      }, PlanetConfig.GENERATION.PRIORITY.NORMAL, `earth-upgrade-2-${this.id}`);
-    }, PlanetConfig.GENERATION.DELAY.MEDIUM);
+      }, PlanetsConfig.GENERATION.PRIORITY.NORMAL, `earth-upgrade-2-${this.id}`);
+    }, PlanetsConfig.GENERATION.DELAY.MEDIUM);
   }
 
   /**
@@ -183,7 +183,7 @@ export default class EarthLikePlanet extends Planet {
       );
 
       const atmosphereMaterial = new THREE.MeshPhongMaterial({
-        color: PlanetConfig.COLORS.EARTH_LIKE.ATMOSPHERE,
+        color: PlanetsConfig.typeSpecific.earthLike.atmosphereParams.color,
         transparent: true,
         opacity: 0.2,
         side: THREE.BackSide,
@@ -232,11 +232,11 @@ export default class EarthLikePlanet extends Planet {
    */
   generateSimpleEarthTexture(ctx, width, height) {
     // Remplir avec bleu océan
-    ctx.fillStyle = PlanetConfig.COLORS.EARTH_LIKE.OCEAN;
+    ctx.fillStyle = PlanetsConfig.typeSpecific.earthLike.colors?.ocean || "#0077be";
     ctx.fillRect(0, 0, width, height);
 
     // Ajouter quelques continents simplifiés
-    ctx.fillStyle = PlanetConfig.COLORS.EARTH_LIKE.LAND;
+    ctx.fillStyle = PlanetsConfig.typeSpecific.earthLike.colors?.land || "#228B22";
 
     // Continent 1
     ctx.beginPath();
@@ -265,11 +265,11 @@ export default class EarthLikePlanet extends Planet {
    */
   generateDetailedEarthTexture(ctx, width, height) {
     // Remplir avec bleu océan
-    ctx.fillStyle = PlanetConfig.COLORS.EARTH_LIKE.OCEAN;
+    ctx.fillStyle = PlanetsConfig.typeSpecific.earthLike.colors?.ocean || "#0077be";
     ctx.fillRect(0, 0, width, height);
 
     // Générer les continents avec du bruit de Perlin
-    ctx.fillStyle = PlanetConfig.COLORS.EARTH_LIKE.LAND;
+    ctx.fillStyle = PlanetsConfig.typeSpecific.earthLike.colors?.land || "#228B22";
 
     // Cette boucle crée des "continents" avec du bruit Simplex
     for (let y = 0; y < height; y++) {

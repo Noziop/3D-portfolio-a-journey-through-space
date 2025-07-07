@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import PlanetConfig from './PlanetConfig';
+import { PlanetsConfig } from '@planets/models/planets.config';
 import Planet from './Planet';
 import TaskQueue from './TaskQueue';
 
@@ -115,12 +115,12 @@ export default class PlanetFactory {
     const positions = [];
 
     // Configuration
-    const minDistance = options.minDistance || PlanetConfig.UNIVERSE.MIN_DISTANCE;
-    const maxDistance = options.maxDistance || PlanetConfig.UNIVERSE.MAX_DISTANCE;
-    const minDistanceBetween = options.minDistanceBetween || PlanetConfig.UNIVERSE.MIN_DISTANCE_BETWEEN;
+    const minDistance = options.minDistance || PlanetsConfig.placement.minDistance;
+    const maxDistance = options.maxDistance || PlanetsConfig.placement.maxDistance;
+    const minDistanceBetween = options.minDistanceBetween || PlanetsConfig.placement.minDistanceBetween;
 
     // Types prioritaires si spécifiés
-    const planetTypes = options.priorityTypes || PlanetConfig.PLANET_TYPES;
+    const planetTypes = options.priorityTypes || PlanetsConfig.PLANET_TYPES;
 
     // Création des planètes en tâches asynchrones
     return new Promise((resolve) => {
@@ -182,7 +182,7 @@ export default class PlanetFactory {
           }
 
           return true; // Pour la promesse de la tâche
-        }, PlanetConfig.GENERATION.PRIORITY.NORMAL, `create-planet-${index}`);
+        }, PlanetsConfig.GENERATION.PRIORITY.NORMAL, `create-planet-${index}`);
       };
 
       // Démarrer la génération
@@ -193,10 +193,9 @@ export default class PlanetFactory {
   /**
    * Obtient une taille aléatoire appropriée pour un type de planète
    * @param {String} type - Type de planète
-   * @returns {Number} Taille en unités 3D
    */
   static getRandomSizeForType(type) {
-    // Utiliser la méthode déjà présente dans PlanetConfig qui contient les bonnes données
-    return PlanetConfig.getRandomSizeForType(type);
+    const cfg = PlanetsConfig.sizes[type] ?? PlanetsConfig.sizes.earthLike;
+    return cfg.min + Math.random() * (cfg.max - cfg.min);
   }
 }

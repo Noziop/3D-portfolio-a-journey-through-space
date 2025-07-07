@@ -1,7 +1,7 @@
 // Planets Domain exports
 import { Planet } from './components/Planet';
 import PlanetFactory from './components/PlanetFactory';
-import PlanetConfig from './components/PlanetConfig';
+import { PlanetsConfig } from "./models/planets.config";
 import { PlanetGenerator, createPlanetGenerator } from './components/PlanetGenerator';
 
 // Types de planètes
@@ -22,7 +22,6 @@ import { VolcanicPlanet } from './components/types/VolcanicPlanet';
 export {
   Planet,
   PlanetFactory,
-  PlanetConfig,
   PlanetGenerator,
   createPlanetGenerator,
   ArtificialPlanet,

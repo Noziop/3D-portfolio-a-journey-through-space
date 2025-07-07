@@ -18,3 +18,7 @@ reports/
 
 #IDE Specific
 .vscode/
+
+*.backup.*
+*.backup
+all_files_content.txt
