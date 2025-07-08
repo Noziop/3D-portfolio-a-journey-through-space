@@ -92,7 +92,7 @@ export default class EarthLikePlanet extends Planet {
 
         this.upgradeToHighQuality();
         return true;
-      }, PlanetsConfig.GENERATION.PRIORITY.NORMAL, `earth-upgrade-2-${this.id}`);
+      }, PlanetsConfig.loading.PRIORITY.NORMAL, `earth-upgrade-2-${this.id}`);
     }, PlanetsConfig.GENERATION.DELAY.MEDIUM);
   }
 

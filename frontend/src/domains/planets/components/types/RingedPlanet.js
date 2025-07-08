@@ -20,7 +20,7 @@ export default class RingedPlanet extends Planet {
     this.ringsScale = 1.8 + Math.random() * 0.5; // Échelle des anneaux (entre 1.8 et 2.3 fois la taille de la planète)
     this.ringsThickness = 0.01 + Math.random() * 0.02; // Épaisseur relative des anneaux
     this.ringsTilt = Math.random() * 0.3 + 0.1; // Inclinaison des anneaux (0.1 à 0.4 radians)
-    this.rotationSpeed = PlanetsConfig.rotationDefaults.ringed;
+    this.rotationSpeed = PlanetsConfig.typeSpecific.ringed.rotationSpeed.min;
 
     // Création du placeholder initial
     this.createPlaceholder();
@@ -655,7 +655,7 @@ export default class RingedPlanet extends Planet {
     // Utiliser une palette de couleurs pastels/saturées pour les planètes à anneaux
     // Jaune, beige, brun clair, orange pâle comme Saturne
     const basePalette = [30, 40, 50, 60];
-    const baseHue = basePalette[idHash % basePalette.length];
+    const baseHue = PlanetsConfig.typeSpecific.ringed.colors.base.hue;
 
     // Légère variation autour de la teinte de base
     return baseHue + (idHash % 10);

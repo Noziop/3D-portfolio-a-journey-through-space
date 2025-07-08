@@ -20,7 +20,7 @@ export default class OceanicPlanet extends Planet {
     this.hasIslands = Math.random() > 0.3; // 70% de chance d'avoir des îles
     this.atmosphereDensity = 0.4 + Math.random() * 0.6; // Densité de l'atmosphère
     this.waterColor = this.getRandomWaterColor();
-    this.rotationSpeed = PlanetsConfig.rotationDefaults.oceanic;
+    this.rotationSpeed = PlanetsConfig.typeSpecific.oceanic.rotationSpeed.min;
 
     // Création du placeholder initial
     this.createPlaceholder();
@@ -979,19 +979,16 @@ export default class OceanicPlanet extends Planet {
     return colors[colorIndex] || '#0088cc';
   }
 
-  getRandomWaterColorOLD() {
-    // Palette de couleurs d'eau océanique
-    const oceanColors = [
-      0x0077be, // Bleu océan
-      0x0096c7, // Bleu céruléen
-      0x48a3a0, // Turquoise
-      0x318ce7, // Bleu clair
-      0x0a2463  // Bleu foncé
-    ];
-
-    // Utiliser l'ID pour obtenir une couleur constante pour cette planète
-    const idHash = this.hashString(this.id || 'default');
-    return oceanColors[idHash % oceanColors.length];
+  /**
+   * Fonction de hachage simple pour l'ID
+   */
+  hashString(str) {
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+      hash = ((hash << 5) - hash) + str.charCodeAt(i);
+      hash = hash & hash;
+    }
+    return Math.abs(hash);
   }
 
   /**

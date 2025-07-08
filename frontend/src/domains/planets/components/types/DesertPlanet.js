@@ -94,7 +94,7 @@ export default class DesertPlanet extends Planet {
 
         this.upgradeToHighQuality();
         return true;
-      }, PlanetsConfig.GENERATION.PRIORITY.NORMAL, `desert-upgrade-2-${this.id}`);
+      }, PlanetsConfig.loading.PRIORITY.NORMAL, `desert-upgrade-2-${this.id}`);
     }, PlanetsConfig.GENERATION.DELAY.MEDIUM);
   }
 

@@ -12,7 +12,7 @@ export const PlanetsConfig = {
     initialCount: 3,          // Nombre de planètes générées immédiatement
     priorityTypes: ["earthLike", "gasGiant", "ringed"], // Types prioritaires
     backgroundGeneration: true,
-    applyPhysicsToBackground: true, // Corriger le problème des planètes arrière-plan traversables
+    applyPhysicsToBackground: true // Corriger le problème des planètes arrière-plan traversables
   },
 
   // Paramètres généraux de géométrie
@@ -124,11 +124,14 @@ export const PlanetsConfig = {
   // Caractéristiques spécifiques par type de planète
   typeSpecific: {
     earthLike: {
+      features: ['atmosphere', 'clouds', 'oceans'], // Added
+      hue: 200, // Added
       landThreshold: 0.57,  // Seuil pour déterminer terre/océan
       colors: {
         ocean: '#0077be',
         land: '#228B22',
-        shore: '#C2B280'
+        shore: '#C2B280',
+        base: '#228B22' // Added for consistency
       },
       hasAtmosphere: true,
       atmosphereParams: {
@@ -158,6 +161,8 @@ export const PlanetsConfig = {
     },
 
     gasGiant: {
+      features: ['atmosphere', 'storms'], // Added
+      hue: 45, // Added
       colors: {
         base: [
           { hue: 30, saturation: 80, lightness: 50 },  // Jupiter-like
@@ -188,7 +193,12 @@ export const PlanetsConfig = {
     },
 
     ringed: {
+      features: ['rings'], // Added
+      hue: 40, // Added
       planetType: "gasGiant",  // Type de planète de base
+      colors: { // Added
+        base: 0xcccccc // Moved from direct 'color' property
+      },
       rings: {
         innerRadius: { min: 1.3, max: 1.4 },
         outerRadius: { min: 2.0, max: 2.5 },
@@ -212,10 +222,17 @@ export const PlanetsConfig = {
           { base: 0xbbccdd, variation: 0.2 }
         ]
       },
+      textureDetails: { // Added
+        ringWidth: { inner: 1.3, outer: 2.0 },
+        ringOpacity: 0.6
+      },
       rotationSpeed: { min: 0.0005, max: 0.001 }
     },
 
     iceWorld: {
+      features: ['atmosphere', 'iceCaps', 'iceCracks'], // Added
+      hue: 210, // Added
+      iceSaturation: 0.2, // Added
       colors: {
         base: '#e0e8ff',
         variation: '#b0c8ff'
@@ -234,11 +251,16 @@ export const PlanetsConfig = {
     },
 
     lavaWorld: {
+      features: ['atmosphere', 'lavaFlows', 'volcanoes'], // Added
+      hue: 20, // Added
       colors: {
         base: '#1a1a1a',
         lava: {
           active: '#ff5500',
-          cooling: '#aa3300'
+          cooling: '#aa3300',
+          bright: '#ffaa00', // Added for consistency
+          medium: '#ff6600', // Added for consistency
+          dark: '#992200' // Added for consistency
         }
       },
       lavaThreshold: 0.65,
@@ -257,6 +279,11 @@ export const PlanetsConfig = {
     },
 
     oceanic: {
+      features: ['atmosphere', 'islands'], // Added
+      hue: 200, // Added
+      waterCoverage: 0.8, // Added
+      hasIslands: true, // Added
+      atmosphereDensity: 0.5, // Added
       colors: {
         deepOcean: '#003366',
         shallowWater: '#0088cc',
@@ -282,6 +309,8 @@ export const PlanetsConfig = {
     },
 
     volcanic: {
+      features: ['atmosphere', 'clouds'], // Added
+      hue: 10, // Added
       colors: {
         base: '#1a1a1a',
         lava: {
@@ -307,6 +336,11 @@ export const PlanetsConfig = {
     // Nouveaux types de planètes ajoutés ici
 
     toxic: {
+      features: ['atmosphere', 'vaporClouds'], // Added
+      hue: 100, // Added
+      toxicityLevel: 0.8, // Added
+      atmosphereDensity: 0.7, // Added
+      vaporClouds: true, // Added
       colors: {
         base: '#5a6e28',
         toxic: '#a2ff44',
@@ -334,6 +368,11 @@ export const PlanetsConfig = {
     },
 
     desert: {
+      features: ['atmosphere', 'dunes', 'mesas'], // Added
+      hue: 40, // Added
+      sandHue: 0.1, // Added
+      hasMesas: true, // Added
+      hasDunes: true, // Added
       colors: {
         base: '#C2B280',
         highlight: '#E6D0A8',
@@ -370,6 +409,8 @@ export const PlanetsConfig = {
     },
 
     crystalline: {
+      features: ['atmosphere'], // Added
+      hue: 200, // Added
       baseType: {
         type: "dodecahedron", // "icosahedron", "octahedron"
         detail: 2,
@@ -421,6 +462,8 @@ export const PlanetsConfig = {
     },
 
     binary: {
+      features: [], // Added
+      hue: 180, // Added
       planetTypes: ["earthLike", "gasGiant", "iceWorld", "lavaWorld", "desert"],
       separation: { min: 1.5, max: 2.5 }, // Multiplicateur de la somme des rayons
       connection: {
@@ -436,7 +479,15 @@ export const PlanetsConfig = {
       sizeDifference: { min: 0.6, max: 1.0 } // Taille relative de la deuxième planète
     },
 
+    dimensionalRift: {
+      features: [],
+      hue: 250,
+      rotationSpeed: { min: 0.0002, max: 0.0006 }
+    },
+
     artificial: {
+      features: ['atmosphere', 'pollution', 'lights', 'structures'],
+      hue: 0,
       baseType: "earthLike", // Type de planète servant de base
       structures: {
         enabled: true,
@@ -478,6 +529,60 @@ export const PlanetsConfig = {
     },
     collisionRadius: 1.05, // Multiplicateur du rayon visible pour les collisions
     gravityMultiplier: 1.0
+  },
+
+  // Common color definitions
+  COLORS: {
+    ICE_WORLD: {
+      ATMOSPHERE: 0xaaddff,
+    },
+    DESERT: {
+      ATMOSPHERE: 0xddaa77,
+    },
+    VOLCANIC: {
+      SURFACE: '#1a1a1a',
+      LAVA: '#ff3300',
+      LAVA_BRIGHT: '#ffaa00',
+      LAVA_DARK: '#992200',
+      ATMOSPHERE: 0x555555,
+    },
+    OCEANIC: {
+      deepOcean: '#003366',
+      shallowWater: '#0088cc',
+      islands: '#c2b280'
+    }
+  },
+
+  // Common rotation speeds
+  rotationDefaults: {
+    default: 0.0005,
+    binary_orbit: 0.0001,
+    lava_world: 0.0004,
+    dimensional_rift: 0.0002,
+    toxic: 0.0004,
+    normal: 0.0005
+  },
+
+  // All planet types
+  PLANET_TYPES: [
+    "earthLike", "gasGiant", "iceWorld", "lavaWorld", "desert",
+    "ringed", "oceanic", "toxic", "crystalline", "volcanic",
+    "binary", "dimensionalRift", "artificial"
+  ],
+
+  // Generation priorities and delays
+  GENERATION: {
+    PRIORITY: {
+      HIGH: 3,
+      NORMAL: 2,
+      LOW: 1,
+      BACKGROUND: 0
+    },
+    DELAY: {
+      SHORT: 500,
+      MEDIUM: 1500,
+      LONG: 2500
+    }
   }
 };
 

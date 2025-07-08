@@ -90,8 +90,8 @@ export class PlanetGenerator {
 
     // Ajouter les planètes à la scène
     newPlanets.forEach(planet => {
-      if (planet && planet.object) {
-        this.scene.add(planet.object);
+      if (planet && planet.mesh) {
+        this.scene.add(planet.mesh);
         this.planets.push(planet);
       }
     });

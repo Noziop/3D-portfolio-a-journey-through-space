@@ -92,7 +92,7 @@ export default class ToxicPlanet extends Planet {
 
         this.upgradeToHighQuality();
         return true;
-      }, PlanetsConfig.GENERATION.PRIORITY.NORMAL, `toxic-upgrade-2-${this.id}`);
+      }, PlanetsConfig.loading.PRIORITY.NORMAL, `toxic-upgrade-2-${this.id}`);
     }, PlanetsConfig.GENERATION.DELAY.MEDIUM);
   }
 

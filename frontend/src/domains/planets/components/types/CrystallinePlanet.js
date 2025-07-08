@@ -18,7 +18,7 @@ export default class CrystallinePlanet extends Planet {
     // Propriétés spécifiques aux planètes cristallines
     this.hasAtmosphere = true;
     this.hasClouds = false;
-    this.rotationSpeed = PlanetsConfig.rotationDefaults.crystalline;
+    this.rotationSpeed = PlanetsConfig.typeSpecific.crystalline.rotationSpeed.min;
     this.emissiveIntensity = 0.3; // Luminescence des cristaux
     this.crystalColors = this.generateCrystalColors();
 

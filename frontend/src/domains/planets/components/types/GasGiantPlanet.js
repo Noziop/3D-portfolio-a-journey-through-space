@@ -59,7 +59,7 @@ export default class GasGiantPlanet extends Planet {
     );
 
     const atmosphereMaterial = new THREE.MeshBasicMaterial({
-      color: PlanetsConfig.COLORS.GAS_GIANT.ATMOSPHERE,
+      color: PlanetsConfig.typeSpecific.gasGiant.atmosphereParams.color,
       transparent: true,
       opacity: 0.2,
       side: THREE.BackSide
@@ -169,7 +169,7 @@ export default class GasGiantPlanet extends Planet {
       );
 
       const atmosphereMaterial = new THREE.MeshPhongMaterial({
-        color: PlanetsConfig.COLORS.GAS_GIANT.ATMOSPHERE,
+        color: PlanetsConfig.typeSpecific.gasGiant.atmosphereParams.color,
         transparent: true,
         opacity: 0.3,
         side: THREE.BackSide,
