@@ -216,7 +216,7 @@ export default class VolcanicPlanet extends Planet {
       const startX = Math.random() * width;
       const startY = Math.random() * height;
       const length = 50 + Math.random() * 100;
-      const width = 5 + Math.random() * 15;
+      const lineWidth = 5 + Math.random() * 15;
 
       ctx.beginPath();
       ctx.moveTo(startX, startY);

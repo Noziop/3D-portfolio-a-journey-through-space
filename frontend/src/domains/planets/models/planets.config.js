@@ -197,7 +197,8 @@ export const PlanetsConfig = {
       hue: 40, // Added
       planetType: "gasGiant",  // Type de planète de base
       colors: { // Added
-        base: 0xcccccc // Moved from direct 'color' property
+        base: 0xcccccc, // Moved from direct 'color' property
+        hue: 40 // Default hue for ringed planets
       },
       rings: {
         innerRadius: { min: 1.3, max: 1.4 },

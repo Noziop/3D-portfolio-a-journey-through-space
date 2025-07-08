@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import Planet from '../Planet';
 import { PlanetsConfig } from '@planets/models/planets.config';
+import { hslToRgb } from '../../../../utils/ColorUtils';
 
 /**
  * Classe spécifique pour les planètes de lave
@@ -638,7 +639,7 @@ export default class LavaWorldPlanet extends Planet {
           const lavaLightness = 0.5 + lavaIntensity * 0.3;
 
           // Convertir HSL en RGB
-          const color = this.hslToRgb(lavaHue, lavaSaturation, lavaLightness);
+          const color = LavaWorldPlanet.hslToRgb(lavaHue, lavaSaturation, lavaLightness);
           r = color.r;
           g = color.g;
           b = color.b;
@@ -649,7 +650,7 @@ export default class LavaWorldPlanet extends Planet {
           const rockLightness = 0.15 + rockNoise * 0.2;
 
           // Convertir HSL en RGB
-          const color = this.hslToRgb(rockHue, rockSaturation, rockLightness);
+          const color = LavaWorldPlanet.hslToRgb(rockHue, rockSaturation, rockLightness);
           r = color.r;
           g = color.g;
           b = color.b;

@@ -96,7 +96,7 @@ export default class ArtificialPlanet extends Planet {
 
         this.upgradeToHighQuality();
         return true;
-      }, PlanetsConfig.loading.PRIORITY.NORMAL, `artificial-upgrade-2-${this.id}`);
+      }, PlanetsConfig.GENERATION.PRIORITY.NORMAL, `artificial-upgrade-2-${this.id}`);
     }, PlanetsConfig.GENERATION.DELAY.MEDIUM);
   }
 

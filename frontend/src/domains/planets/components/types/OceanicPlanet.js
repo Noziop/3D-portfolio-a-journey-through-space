@@ -963,7 +963,7 @@ export default class OceanicPlanet extends Planet {
    * Retourne une couleur d'eau aléatoire parmi les options disponibles
    */
   getRandomWaterColor() {
-    const config = PlanetsConfig.typeSpecific.OCEANIC.colors;
+    const config = PlanetsConfig.typeSpecific.oceanic.colors;
 
     if (!config) {
       console.warn('⚠️ Configuration oceanic non trouvée, utilisation de fallback');
