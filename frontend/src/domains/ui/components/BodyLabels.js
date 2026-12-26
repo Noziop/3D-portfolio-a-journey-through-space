@@ -2,6 +2,7 @@ import * as THREE from 'three';
 
 const MARGIN_X = 90;
 const MARGIN_Y = 36;
+const MARGIN_BOTTOM = 110; // place du menu
 const LINE_HEIGHT = 40;
 
 /**
@@ -9,7 +10,8 @@ const LINE_HEIGHT = 40;
  * flèche indiquant la direction à prendre.
  */
 export class BodyLabels {
-  constructor(bodies) {
+  constructor(bodies, onSelect) {
+    this.onSelect = onSelect;
     this.container = document.createElement('div');
     this.container.style.cssText = 'position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5';
     this.labels = bodies.map((body) => this.createLabel(body));
@@ -21,7 +23,9 @@ export class BodyLabels {
     const element = document.createElement('div');
     element.style.cssText = 'position:absolute;left:0;top:0;transform:translate(-50%,-50%);'
       + 'text-align:center;white-space:nowrap;font:13px/1.3 system-ui,sans-serif;'
-      + 'color:#fff;text-shadow:0 0 4px #000,0 0 8px #000';
+      + 'color:#fff;text-shadow:0 0 4px #000,0 0 8px #000;'
+      + 'pointer-events:auto;cursor:pointer;padding:4px 8px';
+    element.addEventListener('click', () => this.onSelect(body));
 
     const title = document.createElement('div');
     title.style.fontWeight = '600';
@@ -58,7 +62,7 @@ export class BodyLabels {
         const dy = view.y || (view.x ? 0 : -1);
         const scale = Math.min(
           (width / 2 - MARGIN_X) / Math.abs(dx || 1e-6),
-          (height / 2 - MARGIN_Y) / Math.abs(dy || 1e-6)
+          (height / 2 - (dy < 0 ? MARGIN_BOTTOM : MARGIN_Y)) / Math.abs(dy || 1e-6)
         );
         x = width / 2 + dx * scale;
         y = height / 2 - dy * scale;
@@ -68,22 +72,27 @@ export class BodyLabels {
       }
 
       label.x = THREE.MathUtils.clamp(x, MARGIN_X, width - MARGIN_X);
-      label.y = THREE.MathUtils.clamp(y, MARGIN_Y, height - MARGIN_Y);
-      label.title.textContent = arrow + label.text;
-      label.detail.textContent = `${Math.max(0, Math.round(distance - body.size))} u`;
+      label.y = THREE.MathUtils.clamp(y, MARGIN_Y, height - MARGIN_BOTTOM);
+      this.setText(label.title, arrow + label.text);
+      this.setText(label.detail, `${Math.max(0, Math.round(distance - body.size))} u`);
     }
 
-    // Écarter les étiquettes qui se chevauchent
-    for (const label of [...this.labels].sort((a, b) => a.y - b.y)) {
-      for (const other of placed) {
-        if (Math.abs(label.x - other.x) < 150 && Math.abs(label.y - other.y) < LINE_HEIGHT) {
-          label.y = other.y + LINE_HEIGHT;
-        }
+    // Écarter les étiquettes qui se chevauchent, en remontant depuis le bas
+    // pour ne jamais recouvrir le menu
+    for (const label of [...this.labels].sort((a, b) => b.y - a.y)) {
+      let other;
+      while ((other = placed.find((o) =>
+        Math.abs(label.x - o.x) < 160 && Math.abs(label.y - o.y) < LINE_HEIGHT))) {
+        label.y = other.y - LINE_HEIGHT;
       }
       placed.push(label);
       label.element.style.left = `${label.x}px`;
       label.element.style.top = `${label.y}px`;
     }
+  }
+
+  setText(element, text) {
+    if (element.textContent !== text) element.textContent = text;
   }
 
   dispose() {

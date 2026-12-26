@@ -53,6 +53,8 @@ export class SolarSystem {
     const body = {
       name: settings.name,
       section: settings.section,
+      isSun: settings === this.config.sun,
+      hasRings: Boolean(settings.rings),
       mesh,
       size: settings.radius,
       position: mesh.position,

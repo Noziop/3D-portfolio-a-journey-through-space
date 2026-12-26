@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { initThree } from '@plugins/three';
 // Importations depuis les nouveaux domaines avec les alias
 import { StarField } from '@rendering';
-import { NavigationService } from '@navigation';
+import { NavigationService, Autopilot } from '@navigation';
 import { PhysicsWorld, GravitySystem } from '@physics';
 import { PhysicsConfig } from '@/config';
 import { Spaceship } from '@spaceship';
@@ -29,6 +29,58 @@ export default {
     let physicsWorld, navigationService, cameraController, gravitySystem;
     let uiController, universeController;
     let spaceship, stars, clock;
+
+    // Pilote automatique. Après l'arrivée, le vaisseau reste en vol stationnaire
+    // (sans gravité) jusqu'à la première commande du joueur.
+    const autopilot = new Autopilot();
+    let hovering = false;
+
+    const travelTo = (body) => {
+      const shipBody = spaceship?.getBody();
+      if (!shipBody) return;
+      autopilot.start(body, universeController.solarSystem.planets, shipBody.position, shipBody.quaternion);
+      hovering = false;
+      gravitySystem.reset();
+      universeController.menu.setStatus(`En route vers ${body.name} — Échap pour reprendre les commandes`);
+    };
+
+    const releaseControls = () => {
+      if (!autopilot.active && !hovering) return;
+      autopilot.cancel();
+      hovering = false;
+      cameraController.endIntensiveManeuver();
+      universeController.menu.setStatus('');
+    };
+
+    const updateShip = (delta) => {
+      const shipBody = spaceship?.getBody();
+      if (!shipBody || !navigationService) return;
+
+      if (Object.values(navigationService.keys).some(Boolean)) releaseControls();
+
+      if (autopilot.active) {
+        const destination = autopilot.destination;
+        cameraController.notifyIntensiveManeuver(); // la caméra ne doit pas décrocher
+        const arrived = autopilot.update(delta, shipBody.position, shipBody.quaternion);
+        shipBody.velocity.set(0, 0, 0);
+        shipBody.angularVelocity.set(0, 0, 0);
+        if (arrived) {
+          hovering = true;
+          cameraController.endIntensiveManeuver();
+          universeController.menu.setStatus(
+            destination.section ? `${destination.name} · ${destination.section}` : destination.name
+          );
+        }
+        return;
+      }
+
+      navigationService.update(delta);
+
+      // Gravité et collisions, après les commandes du joueur
+      if (!hovering) {
+        gravitySystem.update(shipBody.position, universeController.solarSystem.planets);
+      }
+    };
     let animationFrameId;
 
     // Manœuvres intensives : actives tant qu'au moins une de ces touches est enfoncée
@@ -38,6 +90,7 @@ export default {
     const heldIntensiveKeys = new Set();
 
     const handleKeyDown = (event) => {
+      if (event.code === 'Escape') releaseControls();
       if (!intensiveKeys.has(event.code) || !cameraController) return;
       heldIntensiveKeys.add(event.code);
       cameraController.notifyIntensiveManeuver();
@@ -71,6 +124,7 @@ export default {
       // Initialiser l'univers
       universeController = new UniverseController(scene, camera, physicsWorld);
       await universeController.initialize(uiController);
+      universeController.onSelectDestination = travelTo;
 
       // Créer le vaisseau et configurer la navigation
       spaceship = new Spaceship(scene, physicsWorld);
@@ -89,7 +143,6 @@ export default {
       animate();
     });
 
-    // Configuration de l'éclairage
     // Gestionnaire de redimensionnement
     const handleResize = () => {
       if (!renderer) return;
@@ -107,15 +160,7 @@ export default {
       // Mise à jour de tous les systèmes
       physicsWorld.update(delta);
 
-      if (navigationService) {
-        navigationService.update(delta);
-      }
-
-      // Gravité et collisions, après les commandes du joueur
-      const shipBody = spaceship?.getBody();
-      if (shipBody && universeController?.solarSystem) {
-        gravitySystem.update(shipBody.position, universeController.solarSystem.planets);
-      }
+      updateShip(delta);
 
       if (spaceship) {
         spaceship.update();
@@ -124,6 +169,7 @@ export default {
         const shipPosition = spaceship.getPosition();
         if (shipPosition && universeController && universeController.checkBoundaries(shipPosition)) {
           universeController.resetPlayerPosition(spaceship);
+          releaseControls();
           gravitySystem.reset();
         }
       }

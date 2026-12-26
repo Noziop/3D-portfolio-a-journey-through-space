@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { BoundarySystem } from '@universe/components/BoundarySystem';
 import { RadarHUD } from '@ui/components/RadarHUD';
 import { BodyLabels } from '@ui/components/BodyLabels';
+import { DestinationMenu } from '@ui/components/DestinationMenu';
 
 export class UniverseController {
   constructor(scene, camera, physicsWorld) {
@@ -13,6 +14,8 @@ export class UniverseController {
     this.boundarySystem = null;
     this.solarSystem = null;
     this.labels = null;
+    this.menu = null;
+    this.onSelectDestination = null; // fourni par la scène
     this.radarHUD = null;
     this.startPosition = new THREE.Vector3(0, 0, 0);
     this.renderer = null;
@@ -192,7 +195,9 @@ export class UniverseController {
 
   async initPlanets() {
     this.solarSystem = new SolarSystem(this.scene);
-    this.labels = new BodyLabels(this.solarSystem.planets);
+    const select = (body) => this.onSelectDestination?.(body);
+    this.labels = new BodyLabels(this.solarSystem.planets, select);
+    this.menu = new DestinationMenu(this.solarSystem.planets, select);
   }
 
   update(delta) {
@@ -275,6 +280,9 @@ export class UniverseController {
 
     if (this.labels) {
       this.labels.dispose();
+    }
+    if (this.menu) {
+      this.menu.dispose();
     }
 
     if (this.solarSystem) {
