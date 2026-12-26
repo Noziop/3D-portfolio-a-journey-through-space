@@ -31,14 +31,27 @@ export default {
     let spaceship, stars, clock;
     let animationFrameId;
 
-    // Handler d'événements pour les manœuvres intensives
-    const handleKeyDown = (event) => {
-      if ((event.code === 'ControlLeft' || event.code === 'ControlRight' ||
-           event.code === 'ShiftLeft' || event.code === 'ShiftRight' ||
-           event.code === 'ArrowDown') && cameraController) {
+    // Manœuvres intensives : actives tant qu'au moins une de ces touches est enfoncée
+    const intensiveKeys = new Set([
+      'ControlLeft', 'ControlRight', 'ShiftLeft', 'ShiftRight', 'ArrowDown'
+    ]);
+    const heldIntensiveKeys = new Set();
 
-        cameraController.notifyIntensiveManeuver();
-      }
+    const handleKeyDown = (event) => {
+      if (!intensiveKeys.has(event.code) || !cameraController) return;
+      heldIntensiveKeys.add(event.code);
+      cameraController.notifyIntensiveManeuver();
+    };
+
+    const handleKeyUp = (event) => {
+      if (!heldIntensiveKeys.delete(event.code)) return;
+      if (heldIntensiveKeys.size === 0) cameraController?.endIntensiveManeuver();
+    };
+
+    // Le relâchement n'est pas reçu si la fenêtre perd le focus
+    const handleBlur = () => {
+      heldIntensiveKeys.clear();
+      cameraController?.endIntensiveManeuver();
     };
 
     onMounted(async () => {
@@ -71,6 +84,8 @@ export default {
       // Ajouter les écouteurs d'événements
       window.addEventListener('resize', handleResize);
       window.addEventListener('keydown', handleKeyDown);
+      window.addEventListener('keyup', handleKeyUp);
+      window.addEventListener('blur', handleBlur);
 
       // Démarrer la boucle d'animation
       animate();
@@ -144,6 +159,8 @@ export default {
         // Supprimer les écouteurs d'événements
         window.removeEventListener('resize', handleResize);
         window.removeEventListener('keydown', handleKeyDown);
+        window.removeEventListener('keyup', handleKeyUp);
+        window.removeEventListener('blur', handleBlur);
       } catch (error) {
         console.warn('Error during component cleanup:', error);
       }

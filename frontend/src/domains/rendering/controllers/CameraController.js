@@ -19,6 +19,11 @@ export class CameraController {
     this.isIntensiveManeuver = false;
     this.lastIntensiveTime = 0;
     this.lookAtOffset = new THREE.Vector3(0, 3, 0);
+
+    // Orientation et point d'ancrage suivis avec un léger retard
+    this.orientation = null;
+    this.anchor = null;
+    this.rotationLerpFactor = 0.1; // Part rattrapée par image à 60 i/s
   }
 
   setTarget(target) {
@@ -51,62 +56,40 @@ export class CameraController {
       speed = velocity ? velocity.length() : 0;
     }
 
-    // Position de base (sans effet dynamique)
-    const baseOffset = this.offset.clone();
-    const transformedBaseOffset = baseOffset.clone().applyQuaternion(targetQuaternion);
-    const baseCameraPos = targetPosition.clone().add(transformedBaseOffset);
-
-    // Position avec effet dynamique (si activé)
-    let targetCameraPos = baseCameraPos.clone();
-    if (UniverseConfig.camera.dynamicOffset && UniverseConfig.camera.dynamicOffset.enabled) {
-      const speedFactor = UniverseConfig.camera.dynamicOffset.speedFactor;
-      const maxDistance = UniverseConfig.camera.dynamicOffset.maxDistance;
-
-      const extraDistance = Math.min(speed * speedFactor, maxDistance);
-
-      // Calculer un vecteur "recul" dans la direction du vaisseau
-      const shipDirection = new THREE.Vector3(0, 0, 1).applyQuaternion(targetQuaternion);
-      shipDirection.multiplyScalar(-extraDistance); // Direction opposée
-
-      // Appliquer le recul à la position cible
-      targetCameraPos.add(shipDirection);
-
-      if (speed > 10) {
-        console.log(`Vitesse: ${speed.toFixed(2)}, Éloignement: ${extraDistance.toFixed(2)}`);
-      }
+    // Recul dynamique selon la vitesse
+    const offset = this.offset.clone();
+    const dynamic = UniverseConfig.camera.dynamicOffset;
+    if (dynamic && dynamic.enabled) {
+      offset.z -= Math.min(speed * dynamic.speedFactor, dynamic.maxDistance);
     }
 
-    // Appliquer différents modes de caméra avec la bonne position cible
-    switch(this.mode) {
-      case 'immediate':
-        // Position immédiate sans interpolation
-        this.camera.position.copy(targetCameraPos);
-        break;
-
-      case 'adaptive':
-        // Adaptation selon la vitesse et les manœuvres
-        if (this.isIntensiveManeuver) {
-          // Déplacement immédiat pour manœuvres intensives
-          this.camera.position.copy(targetCameraPos);
-        } else {
-          // Interpolation adaptative basée sur la vitesse
-          const dynamicLerpFactor = Math.min(0.2, this.lerpFactor * (1 + speed / 20));
-          this.camera.position.lerp(targetCameraPos, dynamicLerpFactor * delta * 60);
-        }
-        break;
-
-      case 'smooth':
-      default:
-        // Interpolation standard
-        this.camera.position.lerp(targetCameraPos, this.lerpFactor * delta * 60);
-        break;
+    // Premier passage : partir de la position actuelle de la caméra
+    if (!this.orientation) {
+      this.orientation = targetQuaternion.clone();
+      this.anchor = this.camera.position.clone().sub(offset.clone().applyQuaternion(this.orientation));
     }
 
-    // Point de visée avec le même offset
-    const lookAtTarget = targetPosition.clone().add(
-      this.lookAtOffset.clone().applyQuaternion(targetQuaternion)
-    );
-    this.camera.lookAt(lookAtTarget);
+    // Interpolation indépendante de la fréquence d'images, qui ne dépasse jamais la cible
+    const smoothing = (factor) => 1 - Math.pow(1 - factor, delta * 60);
+
+    this.orientation.slerp(targetQuaternion, smoothing(this.rotationLerpFactor));
+
+    if (this.mode === 'immediate' || (this.mode === 'adaptive' && this.isIntensiveManeuver)) {
+      this.anchor.copy(targetPosition);
+    } else {
+      const factor = this.mode === 'adaptive'
+        ? Math.min(0.2, this.lerpFactor * (1 + speed / 20))
+        : this.lerpFactor;
+      this.anchor.lerp(targetPosition, smoothing(factor));
+    }
+
+    // Position, "haut" et point de visée partagent la même orientation :
+    // sans cela, l'image bascule de 180° quand le vaisseau passe à la verticale
+    this.camera.position.copy(this.anchor).add(offset.applyQuaternion(this.orientation));
+    this.camera.up.set(0, 1, 0).applyQuaternion(this.orientation);
+    this.camera.lookAt(targetPosition.clone().add(
+      this.lookAtOffset.clone().applyQuaternion(this.orientation)
+    ));
   }
 
   shake(intensity = 0.5, duration = 300) {
