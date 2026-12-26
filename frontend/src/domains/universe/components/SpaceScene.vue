@@ -17,6 +17,7 @@ import { Spaceship } from '@spaceship';
 import { UIController } from '@ui';
 import { PageDialog } from '@ui/components/PageDialog';
 import { PAGES } from '@/content';
+import { Device } from '@/config/device';
 import { UniverseController } from '@universe';
 import { CameraController } from '@rendering';
 // Import de la configuration depuis le domaine Universe
@@ -50,7 +51,9 @@ export default {
       landing = null;
       hovering = false;
       gravitySystem.reset();
-      universeController.menu.setStatus(`En route vers ${body.name} — Échap pour reprendre les commandes`);
+      universeController.menu.setStatus(Device.touch
+        ? `En route vers ${body.name}…`
+        : `En route vers ${body.name} — Échap pour reprendre les commandes`);
     };
 
     const releaseControls = () => {
@@ -84,6 +87,28 @@ export default {
       flightKind = 'takeoff';
       autopilot.glide(landing.body, shipBody.position, landing.returnPoint, shipBody.quaternion);
       universeController.menu.setStatus('');
+    };
+
+    // Toucher ou cliquer un astre y conduit (un glissement ne compte pas)
+    const raycaster = new THREE.Raycaster();
+    let pressed = null;
+
+    const handlePointerDown = (event) => {
+      pressed = { x: event.clientX, y: event.clientY };
+    };
+
+    const handlePointerUp = (event) => {
+      const start = pressed;
+      pressed = null;
+      if (!start || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) return;
+      const bodies = universeController?.solarSystem?.planets;
+      if (!bodies) return;
+      raycaster.setFromCamera(new THREE.Vector2(
+        (event.clientX / window.innerWidth) * 2 - 1,
+        -(event.clientY / window.innerHeight) * 2 + 1
+      ), camera);
+      const [hit] = raycaster.intersectObjects(bodies.map((body) => body.mesh), false);
+      if (hit) travelTo(bodies.find((body) => body.mesh === hit.object));
     };
 
     const onArrival = (body) => {
@@ -192,6 +217,9 @@ export default {
       window.addEventListener('keydown', handleKeyDown);
       window.addEventListener('keyup', handleKeyUp);
       window.addEventListener('blur', handleBlur);
+      renderer.domElement.addEventListener('pointerdown', handlePointerDown);
+      renderer.domElement.addEventListener('pointerup', handlePointerUp);
+      renderer.domElement.style.touchAction = 'none';
 
       // Démarrer la boucle d'animation
       animate();

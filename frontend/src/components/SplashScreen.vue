@@ -1,4 +1,6 @@
 <template>
+  <button type="button" class="skip-button" @click="$emit('completed')">Passer l'intro</button>
+
   <!-- Animation du terminal -->
   <div class="terminal-container" v-show="showTerminal">
     <div class="terminal">
@@ -504,5 +506,26 @@ export default {
 }
 .fade-enter-from, .fade-leave-to {
   opacity: 0;
+}
+
+.skip-button {
+  position: fixed;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 10000;
+  padding: 10px 18px;
+  color: #fff;
+  background: rgba(0, 0, 0, .6);
+  border: 1px solid rgba(255, 255, 255, .5);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .terminal-container .terminal { width: 94%; }
+  .terminal-content, .terminal-title { font-size: 12px; }
+  .name { font-size: 2.2rem; text-align: center; }
+  .divider { max-width: 80vw; }
+  .tagline { font-size: 1.1rem; padding: 0 20px; text-align: center; }
 }
 </style>

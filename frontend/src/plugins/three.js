@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { UniverseConfig } from '@/config';
+import { Device, fieldOfView } from '@/config/device';
 
 export function initThree(canvas) {
   // Créer la scène
@@ -14,6 +15,9 @@ export function initThree(canvas) {
     UniverseConfig.camera.far || 10000
   );
 
+  camera.fov = fieldOfView(camera.fov, camera.aspect);
+  camera.updateProjectionMatrix();
+
   // Position initiale de la caméra (si définie dans la config)
   if (UniverseConfig.camera.initialPosition) {
     camera.position.set(
@@ -26,23 +30,13 @@ export function initThree(canvas) {
   // Créer le renderer avec paramètres d'antialiasing de la config
   const renderer = new THREE.WebGLRenderer({
     canvas,
-    antialias: UniverseConfig.performance.rendering?.antialiasing?.enabled ?? true,
+    antialias: !Device.lowPower && (UniverseConfig.performance.rendering?.antialiasing?.enabled ?? true),
     powerPreference: 'high-performance',
     logarithmicDepthBuffer: UniverseConfig.performance.rendering?.logarithmicDepthBuffer ?? false
   });
 
-  // Configurer le pixel ratio selon les paramètres de performance
-  if (UniverseConfig.performance.rendering?.adaptiveResolution) {
-    // Utiliser le pixel ratio adapté au type d'appareil
-    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-    const pixelRatio = isMobile
-      ? UniverseConfig.performance.rendering.pixelRatio?.mobile || 1
-      : UniverseConfig.performance.rendering.pixelRatio?.default || 1;
-
-    renderer.setPixelRatio(pixelRatio);
-  } else {
-    renderer.setPixelRatio(window.devicePixelRatio > 1 ? 2 : 1);
-  }
+  // Résolution native, plafonnée : au-delà le coût n'est plus visible
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, Device.lowPower ? 1.5 : 2));
 
   renderer.setSize(window.innerWidth, window.innerHeight);
 

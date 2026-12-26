@@ -1,6 +1,7 @@
 import * as THREE from 'three';
+import { Device } from '@/config/device';
 
-const MARGIN_X = 90;
+const MARGIN_X = Device.small ? 60 : 90;
 const MARGIN_Y = 36;
 const MARGIN_BOTTOM = 160; // place du menu et du bouton « Se poser »
 const LINE_HEIGHT = 40;
@@ -22,7 +23,7 @@ export class BodyLabels {
   createLabel(body) {
     const element = document.createElement('div');
     element.style.cssText = 'position:absolute;left:0;top:0;transform:translate(-50%,-50%);'
-      + 'text-align:center;white-space:nowrap;font:13px/1.3 system-ui,sans-serif;'
+      + `text-align:center;white-space:nowrap;font:${Device.small ? 11 : 13}px/1.3 system-ui,sans-serif;`
       + 'color:#fff;text-shadow:0 0 4px #000,0 0 8px #000;'
       + 'pointer-events:auto;cursor:pointer;padding:4px 8px';
     element.addEventListener('click', () => this.onSelect(body));
@@ -54,8 +55,14 @@ export class BodyLabels {
       let x = width / 2 + (view.x / -view.z) * focal;
       let y = height / 2 - (view.y / -view.z) * focal;
       let arrow = '';
+      const onScreen = inFront && x > 0 && x < width && y > 0 && y < height;
 
-      if (inFront && x > 0 && x < width && y > 0 && y < height) {
+      // Petit écran : le menu suffit, on n'affiche que les astres visibles
+      label.visible = onScreen || !Device.small;
+      label.element.hidden = !label.visible;
+      if (!label.visible) continue;
+
+      if (onScreen) {
         y -= (body.size / -view.z) * focal + 24; // au-dessus de l'astre
       } else {
         const dx = view.x || 0;
@@ -79,7 +86,7 @@ export class BodyLabels {
 
     // Écarter les étiquettes qui se chevauchent, en remontant depuis le bas
     // pour ne jamais recouvrir le menu
-    for (const label of [...this.labels].sort((a, b) => b.y - a.y)) {
+    for (const label of this.labels.filter((l) => l.visible).sort((a, b) => b.y - a.y)) {
       let other;
       while ((other = placed.find((o) =>
         Math.abs(label.x - o.x) < 160 && Math.abs(label.y - o.y) < LINE_HEIGHT))) {

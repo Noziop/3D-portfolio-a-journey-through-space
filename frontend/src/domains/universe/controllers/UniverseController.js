@@ -1,4 +1,5 @@
 import { SolarSystem } from '../../solar/SolarSystem';
+import { Device } from '@/config/device';
 import * as THREE from 'three';
 import { BoundarySystem } from '@universe/components/BoundarySystem';
 import { RadarHUD } from '@ui/components/RadarHUD';
@@ -98,7 +99,8 @@ export class UniverseController {
 
   // Initialisation du radar HUD
   async initRadarHUD() {
-    if (!this.camera || !this.scene) return;
+    // Pas de radar sur petit écran : il masquerait le menu
+    if (!this.camera || !this.scene || Device.small) return;
 
     const hudOptions = {
       size: 120, // Taille en pixels

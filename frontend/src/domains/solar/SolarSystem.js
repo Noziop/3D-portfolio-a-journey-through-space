@@ -1,21 +1,21 @@
 import * as THREE from 'three';
 import { SolarSystemConfig } from '@/config/solar-system.config';
-import cloudsUrl from '@/assets/textures/solar/2k_earth_clouds.jpg?url';
-import ringUrl from '@/assets/textures/solar/2k_saturn_ring_alpha.png?url';
-import sunUrl from '@/assets/textures/solar/2k_sun.jpg?url';
-import mercuryUrl from '@/assets/textures/solar/2k_mercury.jpg?url';
-import venusUrl from '@/assets/textures/solar/2k_venus_atmosphere.jpg?url';
-import earthUrl from '@/assets/textures/solar/2k_earth_daymap.jpg?url';
-import moonUrl from '@/assets/textures/solar/2k_moon.jpg?url';
-import marsUrl from '@/assets/textures/solar/2k_mars.jpg?url';
-import jupiterUrl from '@/assets/textures/solar/2k_jupiter.jpg?url';
-import saturnUrl from '@/assets/textures/solar/2k_saturn.jpg?url';
-import uranusUrl from '@/assets/textures/solar/2k_uranus.jpg?url';
-import neptuneUrl from '@/assets/textures/solar/2k_neptune.jpg?url';
+import { Device } from '@/config/device';
+
+// Copies réduites sur mobile (mémoire graphique et téléchargement)
+const FILES = import.meta.glob('../../assets/textures/solar/**/*.{jpg,png}', {
+  eager: true, query: '?url', import: 'default'
+});
+
+const textureUrl = (name) => {
+  const file = Device.lowPower && !name.endsWith('.png') ? `1k/1k_${name}` : `2k_${name}`;
+  return FILES[`../../assets/textures/solar/${file}`];
+};
 
 const TEXTURES = {
-  sun: sunUrl, mercury: mercuryUrl, venus: venusUrl, earth: earthUrl, moon: moonUrl,
-  mars: marsUrl, jupiter: jupiterUrl, saturn: saturnUrl, uranus: uranusUrl, neptune: neptuneUrl
+  sun: 'sun.jpg', mercury: 'mercury.jpg', venus: 'venus_atmosphere.jpg',
+  earth: 'earth_daymap.jpg', moon: 'moon.jpg', mars: 'mars.jpg', jupiter: 'jupiter.jpg',
+  saturn: 'saturn.jpg', uranus: 'uranus.jpg', neptune: 'neptune.jpg'
 };
 
 /**
@@ -32,10 +32,10 @@ export class SolarSystem {
     this.build();
   }
 
-  texture(url, color = true) {
-    const texture = this.loader.load(url);
+  texture(name, color = true) {
+    const texture = this.loader.load(textureUrl(name));
     if (color) texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = 8;
+    texture.anisotropy = Device.lowPower ? 4 : 8;
     return texture;
   }
 
@@ -102,7 +102,7 @@ export class SolarSystem {
   addClouds(planet, radius) {
     this.clouds = this.sphere(radius * 1.012, new THREE.MeshLambertMaterial({
       color: 0xffffff,
-      alphaMap: this.texture(cloudsUrl, false),
+      alphaMap: this.texture('earth_clouds.jpg', false),
       transparent: true,
       depthWrite: false
     }));
@@ -132,7 +132,7 @@ export class SolarSystem {
       uv.setXY(i, (point.length() / radius - inner) / (outer - inner), 0.5);
     }
     const rings = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({
-      map: this.texture(ringUrl),
+      map: this.texture('saturn_ring_alpha.png'),
       side: THREE.DoubleSide,
       transparent: true,
       depthWrite: false

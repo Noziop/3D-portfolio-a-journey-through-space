@@ -1,3 +1,5 @@
+import { Device } from '@/config/device';
+
 // Ordre de lecture du portfolio
 const ORDER = ['Terre', 'Mercure', 'Vénus', 'Mars', 'Jupiter', 'Saturne', 'Lune'];
 
@@ -9,7 +11,9 @@ export class DestinationMenu {
     this.landable = null;
     this.root = document.createElement('nav');
     this.root.setAttribute('aria-label', 'Destinations');
-    this.root.style.cssText = 'position:fixed;left:150px;right:150px;bottom:12px;z-index:6;'
+    const side = Device.small ? 0 : 150; // le radar occupe le coin sur grand écran
+    this.root.style.cssText = `position:fixed;left:${side}px;right:${side}px;`
+      + 'bottom:calc(12px + env(safe-area-inset-bottom));z-index:6;'
       + 'display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;'
       + 'font:13px system-ui,sans-serif;color:#fff';
 
@@ -28,7 +32,11 @@ export class DestinationMenu {
     this.status.style.cssText = 'text-shadow:0 0 4px #000;min-height:18px';
 
     const list = document.createElement('div');
-    list.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:center;gap:6px';
+    // Petit écran : une seule rangée que l'on fait défiler au doigt
+    list.style.cssText = Device.small
+      ? 'display:flex;gap:6px;overflow-x:auto;max-width:100%;padding:0 10px;'
+        + 'box-sizing:border-box;pointer-events:auto;scrollbar-width:none'
+      : 'display:flex;flex-wrap:wrap;justify-content:center;gap:6px';
 
     for (const name of ORDER) {
       const body = bodies.find((candidate) => candidate.name === name);
@@ -37,7 +45,7 @@ export class DestinationMenu {
       button.type = 'button';
       button.textContent = body.section;
       button.title = body.name;
-      button.style.cssText = 'pointer-events:auto;cursor:pointer;padding:8px 14px;color:#fff;'
+      button.style.cssText = 'flex:none;pointer-events:auto;cursor:pointer;padding:10px 14px;color:#fff;'
         + 'background:rgba(10,14,30,.75);border:1px solid rgba(255,255,255,.3);'
         + 'border-radius:999px;font:inherit';
       button.addEventListener('click', () => {
@@ -56,7 +64,10 @@ export class DestinationMenu {
     if (body === this.landable) return;
     this.landable = body;
     this.landButton.hidden = !body;
-    if (body) this.landButton.textContent = `Se poser sur ${body.name} : ${body.section} (Entrée)`;
+    if (body) {
+      this.landButton.textContent = `Se poser sur ${body.name} : ${body.section}`
+        + (Device.touch ? '' : ' (Entrée)');
+    }
   }
 
   setStatus(text) {

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { UniverseConfig } from '@/config';
+import { fieldOfView } from '@/config/device';
 
 export class CameraController {
   constructor(camera, target = null) {
@@ -116,6 +117,7 @@ export class CameraController {
     if (!this.camera) return;
 
     this.camera.aspect = window.innerWidth / window.innerHeight;
+    this.camera.fov = fieldOfView(UniverseConfig.camera.fov, this.camera.aspect);
     this.camera.updateProjectionMatrix();
   }
 }
