@@ -1,9 +1,8 @@
-import { UniverseConfig } from '@/config';
 import { SolarSystem } from '../../solar/SolarSystem';
 import * as THREE from 'three';
 import { BoundarySystem } from '@universe/components/BoundarySystem';
-import { RingSystem } from '@navigation/components/RingSystem';
 import { RadarHUD } from '@ui/components/RadarHUD';
+import { BodyLabels } from '@ui/components/BodyLabels';
 
 export class UniverseController {
   constructor(scene, camera, physicsWorld) {
@@ -13,7 +12,7 @@ export class UniverseController {
     this.uiController = null;
     this.boundarySystem = null;
     this.solarSystem = null;
-    this.ringSystem = null;
+    this.labels = null;
     this.radarHUD = null;
     this.startPosition = new THREE.Vector3(0, 0, 0);
     this.renderer = null;
@@ -69,11 +68,6 @@ export class UniverseController {
     safeUI.updateLoadingStatus(this.getRandomMessage('planets'));
     await this.initPlanets();
     safeUI.updateLoadingProgress(75);
-
-    // Configuration des anneaux et portails
-    safeUI.updateLoadingStatus(this.getRandomMessage('portals'));
-    await this.initRings();
-    safeUI.updateLoadingProgress(85);
 
     // Création du HUD
     safeUI.updateLoadingStatus("Initialisation du radar spatial...");
@@ -170,12 +164,6 @@ export class UniverseController {
         "Organisation des orbites planétaires...",
         "Placement des lunes et satellites naturels..."
       ],
-      portals: [
-        "Ouverture des passages interstellaires...",
-        "Stabilisation des trous de ver...",
-        "Configuration des anneaux de transport spatial...",
-        "Création des points de saut hyperspatial..."
-      ],
       final: [
         "Finalisation de l'univers...",
         "Vérification de la cohérence cosmique...",
@@ -204,36 +192,7 @@ export class UniverseController {
 
   async initPlanets() {
     this.solarSystem = new SolarSystem(this.scene);
-  }
-
-  async initRings() {
-    return new Promise(resolve => {
-      this.ringSystem = new RingSystem(this.scene);
-
-      // Créer les anneaux définis dans la config
-      UniverseConfig.rings.forEach(ringConfig => {
-        const position = new THREE.Vector3(
-          ringConfig.position.x,
-          ringConfig.position.y,
-          ringConfig.position.z
-        );
-
-        const ring = this.ringSystem.addRing(position, {
-          color: ringConfig.color,
-          // Ajouter d'autres options si nécessaire
-        });
-
-        if (ringConfig.text) {
-          this.ringSystem.addTextToRing(
-            ring,
-            ringConfig.text.top,
-            ringConfig.text.bottom
-          );
-        }
-      });
-
-      setTimeout(resolve, 200);
-    });
+    this.labels = new BodyLabels(this.solarSystem.planets);
   }
 
   update(delta) {
@@ -242,8 +201,8 @@ export class UniverseController {
       this.boundarySystem.update();
     }
 
-    if (this.ringSystem) {
-      this.ringSystem.animate();
+    if (this.labels && this.camera) {
+      this.labels.update(this.camera);
     }
 
     if (this.solarSystem) {
@@ -314,8 +273,8 @@ export class UniverseController {
       this.boundarySystem.dispose();
     }
 
-    if (this.ringSystem) {
-      this.ringSystem.clearAll();
+    if (this.labels) {
+      this.labels.dispose();
     }
 
     if (this.solarSystem) {

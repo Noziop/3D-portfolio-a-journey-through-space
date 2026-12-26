@@ -32,12 +32,6 @@ export const MessageConfig = {
         "Organisation des orbites planétaires...",
         "Placement des lunes et satellites naturels..."
       ],
-      portals: [
-        "Ouverture des passages interstellaires...",
-        "Stabilisation des trous de ver...",
-        "Configuration des anneaux de transport spatial...",
-        "Création des points de saut hyperspatial..."
-      ],
       final: [
         "Finalisation de l'univers...",
         "Vérification de la cohérence cosmique...",
