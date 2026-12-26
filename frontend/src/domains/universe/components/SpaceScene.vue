@@ -13,13 +13,11 @@ import { StarField } from '@rendering';
 import { NavigationService } from '@navigation';
 import { PhysicsWorld, GravitySystem } from '@physics';
 import { PhysicsConfig } from '@/config';
-import { SolarSystemConfig } from '@/config/solar-system.config';
 import { Spaceship } from '@spaceship';
 import { UIController } from '@ui';
-import { UniverseController, BoundarySystem } from '@universe';
+import { UniverseController } from '@universe';
 import { CameraController } from '@rendering';
 // Import de la configuration depuis le domaine Universe
-import { UniverseConfig } from '@universe/models/universe.config';
 
 export default {
   name: 'SpaceScene',
@@ -70,9 +68,6 @@ export default {
       // Ajouter étoiles - Utiliser les fonctions exportées par le module StarField
       stars = StarField.create(scene);
 
-      // Configurer éclairage
-      setupLighting(scene);
-
       // Initialiser l'univers
       universeController = new UniverseController(scene, camera, physicsWorld);
       await universeController.initialize(uiController);
@@ -95,16 +90,6 @@ export default {
     });
 
     // Configuration de l'éclairage
-    const setupLighting = (scene) => {
-      // Le système solaire apporte son propre éclairage (le Soleil)
-      if (SolarSystemConfig.enabled) return;
-
-      scene.add(new THREE.AmbientLight(0x404040, 0.8));
-      const dirLight = new THREE.DirectionalLight(0xffffff, 1.8);
-      dirLight.position.set(5, 10, 7);
-      scene.add(dirLight);
-    };
-
     // Gestionnaire de redimensionnement
     const handleResize = () => {
       if (!renderer) return;
@@ -128,8 +113,8 @@ export default {
 
       // Gravité et collisions, après les commandes du joueur
       const shipBody = spaceship?.getBody();
-      if (shipBody && universeController?.planetGenerator) {
-        gravitySystem.update(shipBody.position, universeController.planetGenerator.planets);
+      if (shipBody && universeController?.solarSystem) {
+        gravitySystem.update(shipBody.position, universeController.solarSystem.planets);
       }
 
       if (spaceship) {

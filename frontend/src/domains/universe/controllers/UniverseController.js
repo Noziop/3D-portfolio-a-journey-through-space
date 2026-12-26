@@ -1,11 +1,8 @@
-import { UniverseConfig, PlanetsConfig } from '@/config';
+import { UniverseConfig } from '@/config';
 import { SolarSystem } from '../../solar/SolarSystem';
-import { SolarSystemConfig } from '@/config/solar-system.config';
 import * as THREE from 'three';
-import { resourceManager } from '@core/services/ResourceManager';
 import { BoundarySystem } from '@universe/components/BoundarySystem';
 import { RingSystem } from '@navigation/components/RingSystem';
-import { PlanetGenerator } from '@planets/components/PlanetGenerator';
 import { RadarHUD } from '@ui/components/RadarHUD';
 
 export class UniverseController {
@@ -15,11 +12,10 @@ export class UniverseController {
     this.physicsWorld = physicsWorld;
     this.uiController = null;
     this.boundarySystem = null;
-    this.planetGenerator = null;
+    this.solarSystem = null;
     this.ringSystem = null;
     this.radarHUD = null;
     this.startPosition = new THREE.Vector3(0, 0, 0);
-    this.planetsGenerationInProgress = false;
     this.renderer = null;
     this.spaceship = null;
 
@@ -59,17 +55,6 @@ export class UniverseController {
     await this.sleep(200);
     safeUI.updateLoadingProgress(5);
 
-    // Préchargement des ressources nécessaires
-    safeUI.updateLoadingStatus(this.getRandomMessage('loading'));
-    await this.preloadEssentialResources();
-    safeUI.updateLoadingProgress(10);
-
-    // Configurer la physique selon les paramètres globaux
-    safeUI.updateLoadingStatus(this.getRandomMessage('physics'));
-    this.configurePhysics();
-    await this.sleep(100);
-    safeUI.updateLoadingProgress(15);
-
     // Création des limites de l'univers
     safeUI.updateLoadingStatus(this.getRandomMessage('boundaries'));
     await this.initBoundaries();
@@ -108,78 +93,9 @@ export class UniverseController {
     setTimeout(() => {
       safeUI.hideLoadingScreen();
 
-      // Lancer la génération des planètes restantes en arrière-plan
-      this.generateRemainingPlanetsInBackground();
-
-      // Lancer le chargement des ressources non essentielles en arrière-plan
-      this.loadNonEssentialResourcesInBackground();
     }, 200);
 
     return this;
-  }
-
-  // Nouveau: Préchargement des ressources essentielles
-  async preloadEssentialResources() {
-    // Collecter les ressources à précharger
-    const essentialResources = {
-      textures: [
-        // Textures prioritaires (modèle du vaisseau, planètes initiales, etc.)
-        {
-          url: '/src/assets/textures/planets/earth_diffuse.jpg',
-          options: { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping },
-          priority: 'high'
-        },
-        // Ajoutez d'autres textures essentielles selon vos besoins
-      ],
-      models: [
-        // Modèle du vaisseau (priorité élevée)
-        {
-          url: UniverseConfig.spaceship.model.path,
-          priority: 'high'
-        }
-        // Ajoutez d'autres modèles essentiels selon vos besoins
-      ]
-    };
-
-    // Abonnement aux événements de progression
-    resourceManager.onProgress(progress => {
-      if (this.uiController?.updateLoadingProgress) {
-        // Convertir la progression du chargement des ressources en progression globale (5-15%)
-        const weightedProgress = 5 + (progress.percentage / 100) * 5;
-        this.uiController.updateLoadingProgress(weightedProgress);
-      }
-    });
-
-    // Déclencher le préchargement
-    return resourceManager.preload(essentialResources);
-  }
-
-  // Nouveau: Chargement des ressources non essentielles en arrière-plan
-  loadNonEssentialResourcesInBackground() {
-    // Ressources qui peuvent être chargées après l'initialisation
-    const backgroundResources = {
-      textures: [
-        // Pas besoin de charger une texture d'étoiles car nous utilisons StarField.js
-        // {
-        //   url: '/src/assets/textures/stars_background.jpg',
-        //   options: { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping }
-        // },
-        // Ajoutez d'autres textures non essentielles
-      ],
-      models: [
-        // Modèles supplémentaires
-        // Liste à compléter selon vos besoins
-      ]
-    };
-
-    // Ne précharger que si nous avons des ressources à charger
-    if ((backgroundResources.textures && backgroundResources.textures.length > 0) ||
-        (backgroundResources.models && backgroundResources.models.length > 0)) {
-      // Lancer le chargement en arrière-plan
-      setTimeout(() => {
-        resourceManager.preload(backgroundResources);
-      }, 3000); // Délai pour laisser le jeu démarrer en douceur
-    }
   }
 
   // Initialisation du radar HUD
@@ -197,8 +113,8 @@ export class UniverseController {
     this.radarHUD = new RadarHUD(this.scene, this.camera, hudOptions);
 
     // Si des planètes sont déjà générées, les ajouter au radar
-    if (this.planetGenerator && this.planetGenerator.planets) {
-      this.planetGenerator.planets.forEach(planet => {
+    if (this.solarSystem && this.solarSystem.planets) {
+      this.solarSystem.planets.forEach(planet => {
         if (planet && planet.position) {
           // Assignation d'un ID unique si pas disponible
           const planetId = planet.uuid || `planet-${Math.random().toString(36).substr(2, 9)}`;
@@ -279,26 +195,6 @@ export class UniverseController {
     return stageMessages[randomIndex];
   }
 
-  configurePhysics() {
-    if (!this.physicsWorld) return;
-
-    // Appliquer les paramètres de la configuration
-    const physicsConfig = UniverseConfig.physics;
-
-    this.physicsWorld.setGravitationalConstant(
-      physicsConfig.gravitationalConstant
-    );
-
-    this.physicsWorld.setMaxGravityDistance(
-      physicsConfig.maxGravityDistance
-    );
-
-    // Autres configurations possibles
-    if (physicsConfig.debugMode) {
-      this.physicsWorld.toggleDebugMode(this.scene);
-    }
-  }
-
   async initBoundaries() {
     return new Promise(resolve => {
       this.boundarySystem = new BoundarySystem(this.scene);
@@ -307,152 +203,7 @@ export class UniverseController {
   }
 
   async initPlanets() {
-    if (SolarSystemConfig.enabled) {
-      this.planetGenerator = new SolarSystem(this.scene);
-      return;
-    }
-
-    console.time('Initial planets generation');
-    return new Promise(resolve => {
-      this.planetGenerator = new PlanetGenerator(this.scene);
-
-      // Générer uniquement les planètes initiales
-      const initialCount = UniverseConfig.planets.initialCount || 3;
-
-      // Options pour les planètes simplifiées
-      const options = {
-        simplifiedGeometry: UniverseConfig.planets.simplifiedGeometry,
-        count: initialCount,
-        priorityTypes: UniverseConfig.planets.priorityTypes,
-        // Nouvelle option pour utiliser le gestionnaire de ressources
-        resourceManager: resourceManager
-      };
-
-      // Générer les planètes initiales avec la nouvelle méthode
-      this.planetGenerator.generateInitialPlanets(
-        initialCount,
-        UniverseConfig.universeSize,
-        options
-      );
-
-      console.timeEnd('Initial planets generation');
-      setTimeout(resolve, 30); // Délai plus court car on génère moins de planètes
-    });
-  }
-
-  // Nouvelle méthode pour générer les planètes restantes en arrière-plan
-  generateRemainingPlanetsInBackground() {
-    if (SolarSystemConfig.enabled) return;
-
-    // Éviter la double génération
-    if (this.planetsGenerationInProgress) {
-      console.log("Génération de planètes déjà en cours, ignoré");
-      return;
-    }
-
-    // CORRECTION: Le paramètre a été déplacé dans loading.backgroundGeneration
-    if (!UniverseConfig.planets.loading.backgroundGeneration) {
-      console.log("Génération en arrière-plan désactivée dans la configuration");
-      return;
-    }
-
-    this.planetsGenerationInProgress = true;
-
-    // Déterminer combien de planètes restent à générer
-    const totalCount = UniverseConfig.planets.loading.count;
-    const initialCount = UniverseConfig.planets.loading.initialCount;
-    const remaining = totalCount - initialCount;
-
-    if (remaining <= 0) {
-      console.log("Aucune planète supplémentaire à générer");
-      return; // Toutes les planètes sont déjà générées
-    }
-
-    console.log(`Démarrage de la génération en arrière-plan pour ${remaining} planètes supplémentaires`);
-
-    // Délai avant de commencer pour laisser l'interface devenir interactive
-    setTimeout(() => {
-      this.generatePlanetsSequentially(remaining);
-    }, UniverseConfig.performance.backgroundLoadDelay || 5000);
-  }
-
-  // Méthode auxiliaire pour générer les planètes une par une
-  generatePlanetsSequentially(count) {
-    let generated = 0;
-    let isGenerating = false;
-
-    // Déléguer entièrement la génération au PlanetGenerator qui a une méthode spécialisée
-    if (this.planetGenerator && typeof this.planetGenerator.scheduleBackgroundGeneration === 'function') {
-      // Utiliser la méthode native du PlanetGenerator qui est optimisée pour cela
-      console.log(`Délégation de la génération de ${count} planètes au PlanetGenerator.scheduleBackgroundGeneration`);
-
-      // Calculer l'index de départ (nombre de planètes déjà générées)
-      const startIndex = this.planetGenerator.planets.length;
-      const totalCount = startIndex + count;
-
-      // Options pour la génération en arrière-plan
-      const options = {
-        delay: UniverseConfig.performance.planetGenerationDelay || 3000,
-        initialDelay: UniverseConfig.performance.backgroundLoadDelay || 5000,
-        simplifiedGeometry: UniverseConfig.planets.simplifiedGeometry
-      };
-
-      // Utiliser la méthode spécialisée du PlanetGenerator
-      this.planetGenerator.scheduleBackgroundGeneration(startIndex, totalCount, options);
-      return;
-    }
-
-    // Code existant (fallback) au cas où scheduleBackgroundGeneration n'existe pas
-    // Fonction pour générer une seule planète avec des délais très longs
-    const generateNext = async () => {
-      if (generated >= count || isGenerating) {
-        if (generated >= count) {
-          console.log('Génération des planètes en arrière-plan terminée');
-        }
-        return;
-      }
-
-      isGenerating = true;
-      console.log(`Génération de la planète en arrière-plan ${generated+1}/${count}`);
-
-      try {
-        // Mesurer la performance
-        const startTime = performance.now();
-
-        // Générer une planète ultra-légère
-        const planet = await this.planetGenerator.generateSinglePlanet();
-
-        const endTime = performance.now();
-        console.log(`Temps total de génération: ${(endTime - startTime).toFixed(1)}ms`);
-
-        generated++;
-        isGenerating = false;
-
-        // Ajouter la physique après un délai supplémentaire
-        setTimeout(() => {
-          if (this.physicsWorld && this.physicsWorld.addPlanetPhysics && planet) {
-            requestAnimationFrame(() => {
-              this.physicsWorld.addPlanetPhysics(planet, this.scene);
-            });
-          }
-
-          // Attendre un délai TRÈS long avant la prochaine génération
-          // pour éviter toute congestion de l'interface utilisateur
-          const delay = UniverseConfig.performance.planetGenerationDelay || 3000;
-          setTimeout(generateNext, delay);
-        }, 500);
-      } catch (error) {
-        console.error("Erreur lors de la génération d'une planète:", error);
-        generated++;
-        isGenerating = false;
-
-        // Même en cas d'erreur, attendre avant la prochaine tentative
-        setTimeout(generateNext, 3000);
-      }
-    };
-
-    // Démarrer la génération avec un délai initial
-    setTimeout(generateNext, 5000);
+    this.solarSystem = new SolarSystem(this.scene);
   }
 
   async initRings() {
@@ -495,8 +246,8 @@ export class UniverseController {
       this.ringSystem.animate();
     }
 
-    if (this.planetGenerator) {
-      this.planetGenerator.animate(delta);
+    if (this.solarSystem) {
+      this.solarSystem.animate(delta);
     }
 
     // Mise à jour du radar HUD
@@ -567,19 +318,13 @@ export class UniverseController {
       this.ringSystem.clearAll();
     }
 
-    if (this.planetGenerator) {
-      // Supposons qu'une méthode clearAll existe
-      if (typeof this.planetGenerator.clearAll === 'function') {
-        this.planetGenerator.clearAll();
-      }
+    if (this.solarSystem) {
+      this.solarSystem.clearAll();
     }
 
     // Nettoyer le radar HUD
     if (this.radarHUD) {
       this.radarHUD.dispose();
     }
-
-    // Nettoyer le gestionnaire de ressources
-    resourceManager.dispose();
   }
 }

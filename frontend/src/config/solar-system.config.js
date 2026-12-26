@@ -5,8 +5,6 @@
  * x positif = à gauche, y positif = en haut, z positif = devant.
  */
 export const SolarSystemConfig = {
-  enabled: true, // false : retour aux planètes générées au hasard
-
   sun: {
     radius: 300,
     position: { x: 1300, y: 600, z: 2000 },

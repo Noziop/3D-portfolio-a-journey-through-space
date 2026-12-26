@@ -5,12 +5,10 @@ import { EffectsConfig } from './effects.config.js';
 import { MessageConfig } from './message.config.js';
 import { PerformanceConfig } from './performance.config.js';
 import { PhysicsConfig } from './physics.config.js';
-import { PlanetsConfig } from './planets.config.js';
 import { SpaceshipConfig } from './spaceship.config.js';
 import { StarsConfig } from './stars.config.js';
 import { UIConfig } from './ui.config.js';
 import { LightingConfig } from './lighting.config.js';
-import { lightingContext } from 'three/src/nodes/TSL.js';
 
 // Fusionner toutes les configurations dans un objet unifié
 export const UniverseConfig = {
@@ -23,7 +21,6 @@ export const UniverseConfig = {
   loadingMessages: MessageConfig,
   performance: PerformanceConfig,
   physics: PhysicsConfig,
-  planets: PlanetsConfig,
   spaceship: SpaceshipConfig,
   stars: StarsConfig,
   ui: UIConfig,
@@ -38,7 +35,6 @@ export {
   MessageConfig,
   PerformanceConfig,
   PhysicsConfig,
-  PlanetsConfig,
   SpaceshipConfig,
   StarsConfig,
   UIConfig,

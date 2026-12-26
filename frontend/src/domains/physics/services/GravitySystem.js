@@ -18,24 +18,15 @@ export class GravitySystem {
     this.drift.set(0, 0, 0);
   }
 
-  /** Liste des sphères qui attirent : { center, radius, solid } */
+  /** Liste des sphères qui attirent : { center, radius } */
   getAttractors(planets) {
     const attractors = [];
     for (const planet of planets) {
       if (!planet?.mesh) continue;
 
-      if (planet.planet1 && planet.planet2) { // système binaire
-        attractors.push(
-          { center: planet.planet1.getWorldPosition(new THREE.Vector3()), radius: planet.planet1Size, solid: true },
-          { center: planet.planet2.getWorldPosition(new THREE.Vector3()), radius: planet.planet2Size, solid: true }
-        );
-        continue;
-      }
-
       attractors.push({
         center: planet.mesh.position,
         radius: planet.size,
-        solid: planet.type !== 'dimensionalRift', // une faille se traverse
         // Réglages propres à un astre (facultatifs)
         surfaceGravity: planet.surfaceGravity,
         influenceFactor: planet.influenceFactor
@@ -73,8 +64,7 @@ export class GravitySystem {
     this.drift.multiplyScalar(Math.max(0, 1 - damping * dt));
     ship.addScaledVector(this.drift, dt);
 
-    for (const { center, radius, solid } of attractors) {
-      if (!solid) continue;
+    for (const { center, radius } of attractors) {
       const normal = ship.clone().sub(center);
       const minDistance = radius + shipRadius;
       const distance = normal.length();
