@@ -655,7 +655,7 @@ export default class RingedPlanet extends Planet {
     // Utiliser une palette de couleurs pastels/saturées pour les planètes à anneaux
     // Jaune, beige, brun clair, orange pâle comme Saturne
     const basePalette = [30, 40, 50, 60];
-    const baseHue = PlanetsConfig.typeSpecific.ringed.colors.base.hue;
+    const baseHue = PlanetsConfig.typeSpecific.ringed.colors.hue;
 
     // Légère variation autour de la teinte de base
     return baseHue + (idHash % 10);

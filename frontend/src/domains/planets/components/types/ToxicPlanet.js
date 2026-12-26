@@ -752,7 +752,7 @@ export default class ToxicPlanet extends Planet {
     for (let i = 0; i < 20; i++) {
       const x = Math.random() * width;
       const y = Math.random() * height;
-      const size = 2 + Math.random() * A;
+      const size = 2 + Math.random() * 5;
       const rotation = Math.random() * Math.PI;
 
       ctx.save();

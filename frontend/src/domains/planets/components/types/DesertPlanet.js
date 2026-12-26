@@ -735,7 +735,7 @@ export default class DesertPlanet extends Planet {
    * @param {Number} time - Temps total écoulé
    * @override
    */
-  update(delta, time) {
+  update(delta, time = performance.now()) {
     super.update(delta);
 
     // Animation des nuages de poussière

@@ -1,7 +1,9 @@
+import spaceshipModelUrl from '../assets/models/spaceship.glb?url';
+
 export const SpaceshipConfig = {
     // Paramètres du modèle 3D
     model: {
-      path: '/src/assets/models/spaceship.glb',
+      path: spaceshipModelUrl,
       scale: { x: 0.1, y: 0.1, z: 0.1 },
       initialPosition: { x: 0, y: -2, z: 0 }
     },

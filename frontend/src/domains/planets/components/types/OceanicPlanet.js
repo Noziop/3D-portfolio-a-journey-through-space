@@ -39,7 +39,7 @@ export default class OceanicPlanet extends Planet {
 
     // Couleur de base océanique
     const material = new THREE.MeshBasicMaterial({
-      color: this.waterColor
+      color: this.waterColor ?? PlanetsConfig.typeSpecific.oceanic.colors.shallowWater
     });
 
     this.mesh = new THREE.Mesh(geometry, material);
@@ -62,7 +62,7 @@ export default class OceanicPlanet extends Planet {
     const atmosphereMaterial = new THREE.MeshBasicMaterial({
       color: 0xaaddff,
       transparent: true,
-      opacity: 0.3 * this.atmosphereDensity,
+      opacity: 0.3 * (this.atmosphereDensity ?? 0.5),
       side: THREE.BackSide
     });
 
@@ -623,7 +623,7 @@ export default class OceanicPlanet extends Planet {
       const length = 50 + Math.random() * 100;
 
       // Largeur du courant
-      let width = 3 + Math.random() * 4;
+      let currentWidth = 3 + Math.random() * 4;
 
       // Tracer le courant
       for (let segment = 0; segment < length; segment++) {
@@ -641,7 +641,7 @@ export default class OceanicPlanet extends Planet {
 
         // Dessiner le segment avec transparence
         ctx.strokeStyle = `rgba(${currentRed}, ${currentGreen}, ${currentBlue}, 0.4)`;
-        ctx.lineWidth = width * (1 - segment / length * 0.5);
+        ctx.lineWidth = currentWidth * (1 - segment / length * 0.5);
 
         ctx.beginPath();
         ctx.moveTo(x, y);
@@ -650,7 +650,7 @@ export default class OceanicPlanet extends Planet {
 
         x = newX;
         y = newY;
-        width *= 0.995;
+        currentWidth *= 0.995;
       }
     }
   }

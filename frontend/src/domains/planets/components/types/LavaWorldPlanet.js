@@ -639,7 +639,7 @@ export default class LavaWorldPlanet extends Planet {
           const lavaLightness = 0.5 + lavaIntensity * 0.3;
 
           // Convertir HSL en RGB
-          const color = LavaWorldPlanet.hslToRgb(lavaHue, lavaSaturation, lavaLightness);
+          const color = hslToRgb(lavaHue, lavaSaturation, lavaLightness);
           r = color.r;
           g = color.g;
           b = color.b;
@@ -650,7 +650,7 @@ export default class LavaWorldPlanet extends Planet {
           const rockLightness = 0.15 + rockNoise * 0.2;
 
           // Convertir HSL en RGB
-          const color = LavaWorldPlanet.hslToRgb(rockHue, rockSaturation, rockLightness);
+          const color = hslToRgb(rockHue, rockSaturation, rockLightness);
           r = color.r;
           g = color.g;
           b = color.b;
@@ -931,7 +931,7 @@ export default class LavaWorldPlanet extends Planet {
    * @param {Number} time - Temps total écoulé
    * @override
    */
-  update(delta, time) {
+  update(delta, time = performance.now()) {
     super.update(delta);
 
     // Animation du halo de chaleur

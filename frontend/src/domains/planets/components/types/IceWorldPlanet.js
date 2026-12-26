@@ -98,16 +98,6 @@ export default class IceWorldPlanet extends Planet {
         return true;
       }, PlanetsConfig.GENERATION.PRIORITY.NORMAL, `ice-upgrade-2-${this.id}`);
     }, PlanetsConfig.GENERATION.DELAY.MEDIUM);
-
-    // Amélioration niveau 3: Effets de réfraction de glace (optionnel)
-    setTimeout(() => {
-      taskQueue.addTask(() => {
-        if (!this.mesh) return false;
-
-        this.addIceRefractionEffects();
-        return true;
-      }, PlanetsConfig.GENERATION.PRIORITY.LOW, `ice-refraction-${this.id}`);
-    }, PlanetsConfig.GENERATION.DELAY.LONG);
   }
 
   /**
@@ -187,31 +177,6 @@ export default class IceWorldPlanet extends Planet {
     if (Math.random() > 0.5) {
       this.addSnowParticles();
     }
-  }
-
-  /**
-   * Ajoute des effets de réfraction de la glace
-   */
-  addIceRefractionEffects() {
-    // Créer un environnement cubique simpliste pour les réflexions
-    const cubeRenderTarget = new THREE.WebGLCubeRenderTarget(128);
-    const cubeCamera = new THREE.CubeCamera(0.1, 1000, cubeRenderTarget);
-
-    // Positionner la caméra au centre de la planète
-    cubeCamera.position.copy(this.mesh.position);
-
-    // Mettre à jour le matériau pour utiliser la cubemap
-    if (this.mesh.material) {
-      this.mesh.material.envMap = cubeRenderTarget.texture;
-      this.mesh.material.envMapIntensity = 0.5;
-      this.mesh.material.reflectivity = 0.7;
-      this.mesh.material.refractionRatio = 0.98;
-      this.mesh.material.needsUpdate = true;
-    }
-
-    // Stocker la caméra pour les mises à jour
-    this.cubeCamera = cubeCamera;
-    this.mesh.add(cubeCamera);
   }
 
   /**
@@ -972,13 +937,8 @@ export default class IceWorldPlanet extends Planet {
    * @param {Number} time - Temps total écoulé
    * @override
    */
-  update(delta, time) {
+  update(delta, time = performance.now()) {
     super.update(delta);
-
-    // Animation de la réfraction si activée
-    if (this.cubeCamera) {
-      this.cubeCamera.update(this.getRenderer(), this.getScene());
-    }
 
     // Animation des particules de neige/cristaux
     if (this.snowParticles && this.snowData) {
