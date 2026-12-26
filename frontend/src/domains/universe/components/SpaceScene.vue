@@ -15,6 +15,8 @@ import { PhysicsWorld, GravitySystem } from '@physics';
 import { PhysicsConfig } from '@/config';
 import { Spaceship } from '@spaceship';
 import { UIController } from '@ui';
+import { PageDialog } from '@ui/components/PageDialog';
+import { PAGES } from '@/content';
 import { UniverseController } from '@universe';
 import { CameraController } from '@rendering';
 // Import de la configuration depuis le domaine Universe
@@ -35,10 +37,17 @@ export default {
     const autopilot = new Autopilot();
     let hovering = false;
 
+    // Atterrissage : descente, lecture de la page, puis retour au point de départ
+    let pageDialog;
+    let landing = null; // { body, returnPoint }
+    let flightKind = null; // 'travel', 'land' ou 'takeoff'
+
     const travelTo = (body) => {
       const shipBody = spaceship?.getBody();
       if (!shipBody) return;
       autopilot.start(body, universeController.solarSystem.planets, shipBody.position, shipBody.quaternion);
+      flightKind = 'travel';
+      landing = null;
       hovering = false;
       gravitySystem.reset();
       universeController.menu.setStatus(`En route vers ${body.name} — Échap pour reprendre les commandes`);
@@ -48,13 +57,59 @@ export default {
       if (!autopilot.active && !hovering) return;
       autopilot.cancel();
       hovering = false;
+      landing = null;
       cameraController.endIntensiveManeuver();
       universeController.menu.setStatus('');
+    };
+
+    // Astre à rubrique assez proche pour qu'on propose de s'y poser
+    const landableBody = (position) => universeController.solarSystem.planets.find((body) =>
+      body.page && body.position.distanceTo(position) - body.size <= Math.max(body.size * 3.2, 80));
+
+    const land = () => {
+      const shipBody = spaceship?.getBody();
+      const body = universeController?.menu.landable;
+      if (!shipBody || !body || autopilot.active) return;
+      landing = { body, returnPoint: new THREE.Vector3().copy(shipBody.position) };
+      flightKind = 'land';
+      hovering = false;
+      gravitySystem.reset();
+      autopilot.glide(body, shipBody.position, autopilot.surfacePoint(body, shipBody.position), shipBody.quaternion);
+      universeController.menu.setStatus(`Atterrissage sur ${body.name}…`);
+    };
+
+    const takeOff = () => {
+      const shipBody = spaceship?.getBody();
+      if (!shipBody || !landing) return;
+      flightKind = 'takeoff';
+      autopilot.glide(landing.body, shipBody.position, landing.returnPoint, shipBody.quaternion);
+      universeController.menu.setStatus('');
+    };
+
+    const onArrival = (body) => {
+      if (flightKind === 'land') {
+        universeController.menu.setStatus('');
+        pageDialog.open(body, PAGES[body.page]);
+        return;
+      }
+      hovering = true;
+      cameraController.endIntensiveManeuver();
+      landing = null;
+      universeController.menu.setStatus(
+        body.section ? `${body.name} · ${body.section}` : body.name
+      );
     };
 
     const updateShip = (delta) => {
       const shipBody = spaceship?.getBody();
       if (!shipBody || !navigationService) return;
+
+      // Page ouverte : le vaisseau reste posé
+      if (pageDialog.isOpen) {
+        universeController.menu.setLanding(null);
+        return;
+      }
+      universeController.menu.setLanding(autopilot.active ? null : landableBody(shipBody.position) ?? null);
 
       if (Object.values(navigationService.keys).some(Boolean)) releaseControls();
 
@@ -64,20 +119,14 @@ export default {
         const arrived = autopilot.update(delta, shipBody.position, shipBody.quaternion);
         shipBody.velocity.set(0, 0, 0);
         shipBody.angularVelocity.set(0, 0, 0);
-        if (arrived) {
-          hovering = true;
-          cameraController.endIntensiveManeuver();
-          universeController.menu.setStatus(
-            destination.section ? `${destination.name} · ${destination.section}` : destination.name
-          );
-        }
+        if (arrived) onArrival(destination);
         return;
       }
 
       navigationService.update(delta);
 
       // Gravité et collisions, après les commandes du joueur
-      if (!hovering) {
+      if (!hovering && !landing) {
         gravitySystem.update(shipBody.position, universeController.solarSystem.planets);
       }
     };
@@ -90,7 +139,10 @@ export default {
     const heldIntensiveKeys = new Set();
 
     const handleKeyDown = (event) => {
+      // Boutons et page gèrent eux-mêmes Entrée et Échap
+      if (event.target.closest?.('button, a, dialog')) return;
       if (event.code === 'Escape') releaseControls();
+      if (event.code === 'Enter' || event.code === 'NumpadEnter') land();
       if (!intensiveKeys.has(event.code) || !cameraController) return;
       heldIntensiveKeys.add(event.code);
       cameraController.notifyIntensiveManeuver();
@@ -114,6 +166,7 @@ export default {
 
       // Initialiser services et contrôleurs
       uiController = new UIController();
+      pageDialog = new PageDialog(takeOff);
       physicsWorld = new PhysicsWorld();
       gravitySystem = new GravitySystem(PhysicsConfig.ship);
       cameraController = new CameraController(camera);
@@ -125,6 +178,7 @@ export default {
       universeController = new UniverseController(scene, camera, physicsWorld);
       await universeController.initialize(uiController);
       universeController.onSelectDestination = travelTo;
+      universeController.onLand = land;
 
       // Créer le vaisseau et configurer la navigation
       spaceship = new Spaceship(scene, physicsWorld);
@@ -195,6 +249,7 @@ export default {
       try {
         // Nettoyage des ressources
         if (universeController) universeController.dispose();
+        pageDialog?.dispose();
         if (stars && scene) StarField.destroy(stars, scene);
 
         cancelAnimationFrame(animationFrameId);

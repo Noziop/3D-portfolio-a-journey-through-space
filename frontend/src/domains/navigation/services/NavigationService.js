@@ -44,6 +44,8 @@ export class NavigationService {
   }
 
   onKeyDown(e) {
+    // Les touches destinées à un bouton ou à une page ne pilotent pas
+    if (e.target.closest?.('button, a, dialog')) return;
     switch(e.key.toLowerCase()) {
       case 'arrowdown': this.keys.forward = true; break;
       case 'arrowup': this.keys.backward = true; break;

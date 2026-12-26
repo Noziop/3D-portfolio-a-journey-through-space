@@ -67,15 +67,27 @@ export class Autopilot {
 
   start(body, bodies, position, quaternion) {
     const start = new THREE.Vector3().copy(position);
-    const end = this.arrivalPoint(body, bodies);
-    const curve = this.plan(start, end, bodies);
-    this.flight = {
-      body,
-      curve,
-      time: 0,
-      duration: THREE.MathUtils.clamp(2.5 + curve.getLength() / 1500, 3, 6),
-      from: new THREE.Quaternion().copy(quaternion)
-    };
+    const curve = this.plan(start, this.arrivalPoint(body, bodies), bodies);
+    const duration = THREE.MathUtils.clamp(2.5 + curve.getLength() / 1500, 3, 6);
+    this.follow(body, curve, duration, quaternion);
+  }
+
+  /** Point posé à la surface, à la verticale de la position actuelle */
+  surfacePoint(body, position) {
+    const up = new THREE.Vector3().copy(position).sub(body.position);
+    if (up.lengthSq() === 0) up.copy(UP);
+    return body.position.clone().addScaledVector(up.normalize(), body.size + 3);
+  }
+
+  /** Trajet court et droit, pour se poser ou redécoller */
+  glide(body, position, end, quaternion, duration = 1.2) {
+    const start = new THREE.Vector3().copy(position);
+    const middle = start.clone().add(end).multiplyScalar(0.5);
+    this.follow(body, new THREE.QuadraticBezierCurve3(start, middle, end.clone()), duration, quaternion);
+  }
+
+  follow(body, curve, duration, quaternion) {
+    this.flight = { body, curve, duration, time: 0, from: new THREE.Quaternion().copy(quaternion) };
   }
 
   cancel() {

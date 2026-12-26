@@ -1,0 +1,18 @@
+{
+  "title": "Compétences",
+  "intro": "[À rédiger] Les compétences que tu veux mettre en avant.",
+  "sections": [
+    {
+      "heading": "Langages et frameworks",
+      "items": [
+        "[À rédiger] Liste"
+      ]
+    },
+    {
+      "heading": "Outils et infrastructure",
+      "items": [
+        "[À rédiger] Liste"
+      ]
+    }
+  ]
+}

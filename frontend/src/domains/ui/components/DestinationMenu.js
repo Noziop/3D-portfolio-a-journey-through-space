@@ -5,12 +5,23 @@ const ORDER = ['Terre', 'Mercure', 'Vénus', 'Mars', 'Jupiter', 'Saturne', 'Lune
  * Menu des rubriques, toujours visible : la façon principale de se déplacer.
  */
 export class DestinationMenu {
-  constructor(bodies, onSelect) {
+  constructor(bodies, onSelect, onLand) {
+    this.landable = null;
     this.root = document.createElement('nav');
     this.root.setAttribute('aria-label', 'Destinations');
     this.root.style.cssText = 'position:fixed;left:150px;right:150px;bottom:12px;z-index:6;'
       + 'display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;'
       + 'font:13px system-ui,sans-serif;color:#fff';
+
+    this.landButton = document.createElement('button');
+    this.landButton.type = 'button';
+    this.landButton.hidden = true;
+    this.landButton.style.cssText = 'pointer-events:auto;cursor:pointer;padding:10px 22px;color:#08101f;'
+      + 'background:#fff;border:0;border-radius:999px;font:600 14px system-ui,sans-serif';
+    this.landButton.addEventListener('click', () => {
+      this.landButton.blur();
+      onLand();
+    });
 
     this.status = document.createElement('div');
     this.status.setAttribute('role', 'status');
@@ -36,8 +47,16 @@ export class DestinationMenu {
       list.appendChild(button);
     }
 
-    this.root.append(this.status, list);
+    this.root.append(this.landButton, this.status, list);
     document.body.appendChild(this.root);
+  }
+
+  /** Propose de se poser sur `body`, ou retire la proposition */
+  setLanding(body) {
+    if (body === this.landable) return;
+    this.landable = body;
+    this.landButton.hidden = !body;
+    if (body) this.landButton.textContent = `Se poser sur ${body.name} : ${body.section} (Entrée)`;
   }
 
   setStatus(text) {

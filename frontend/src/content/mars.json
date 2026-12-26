@@ -1,0 +1,14 @@
+{
+  "title": "Projets",
+  "intro": "[À rédiger] Les projets à montrer en premier.",
+  "sections": [
+    {
+      "heading": "Ce portfolio 3D",
+      "text": "Un système solaire exploré en vaisseau, construit avec Vue, Three.js et Vite."
+    },
+    {
+      "heading": "Autre projet",
+      "text": "[À rédiger] Le besoin, ton rôle, le résultat, un lien."
+    }
+  ]
+}

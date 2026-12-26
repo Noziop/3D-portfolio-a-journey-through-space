@@ -2,7 +2,7 @@ import * as THREE from 'three';
 
 const MARGIN_X = 90;
 const MARGIN_Y = 36;
-const MARGIN_BOTTOM = 110; // place du menu
+const MARGIN_BOTTOM = 160; // place du menu et du bouton « Se poser »
 const LINE_HEIGHT = 40;
 
 /**

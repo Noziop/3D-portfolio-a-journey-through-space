@@ -1,0 +1,18 @@
+{
+  "title": "Contact",
+  "intro": "[À rédiger] Comment te joindre.",
+  "sections": [
+    {
+      "heading": "Coordonnées",
+      "items": [
+        "[À rédiger] Adresse de contact",
+        "[À rédiger] LinkedIn",
+        "[À rédiger] GitHub"
+      ]
+    },
+    {
+      "heading": "CV",
+      "text": "[À rédiger] Lien de téléchargement."
+    }
+  ]
+}

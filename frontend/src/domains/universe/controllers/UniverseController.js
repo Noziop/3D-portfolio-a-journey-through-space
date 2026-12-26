@@ -15,7 +15,8 @@ export class UniverseController {
     this.solarSystem = null;
     this.labels = null;
     this.menu = null;
-    this.onSelectDestination = null; // fourni par la scène
+    this.onSelectDestination = null; // fournis par la scène
+    this.onLand = null;
     this.radarHUD = null;
     this.startPosition = new THREE.Vector3(0, 0, 0);
     this.renderer = null;
@@ -197,7 +198,7 @@ export class UniverseController {
     this.solarSystem = new SolarSystem(this.scene);
     const select = (body) => this.onSelectDestination?.(body);
     this.labels = new BodyLabels(this.solarSystem.planets, select);
-    this.menu = new DestinationMenu(this.solarSystem.planets, select);
+    this.menu = new DestinationMenu(this.solarSystem.planets, select, () => this.onLand?.());
   }
 
   update(delta) {

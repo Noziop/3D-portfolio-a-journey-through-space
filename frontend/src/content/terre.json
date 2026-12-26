@@ -1,0 +1,18 @@
+{
+  "title": "Qui je suis",
+  "intro": "[À rédiger] Deux ou trois phrases de présentation : ton métier aujourd’hui et ce que tu cherches.",
+  "sections": [
+    {
+      "heading": "En bref",
+      "items": [
+        "[À rédiger] Un point fort",
+        "[À rédiger] Un deuxième point fort",
+        "[À rédiger] Un troisième point fort"
+      ]
+    },
+    {
+      "heading": "Mes autres univers",
+      "text": "[À rédiger] Liens vers le portfolio classique et le portfolio DevOps."
+    }
+  ]
+}
