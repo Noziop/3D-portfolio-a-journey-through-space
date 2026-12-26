@@ -13,6 +13,7 @@ import { StarField } from '@rendering';
 import { NavigationService } from '@navigation';
 import { PhysicsWorld, GravitySystem } from '@physics';
 import { PhysicsConfig } from '@/config';
+import { SolarSystemConfig } from '@/config/solar-system.config';
 import { Spaceship } from '@spaceship';
 import { UIController } from '@ui';
 import { UniverseController, BoundarySystem } from '@universe';
@@ -95,6 +96,9 @@ export default {
 
     // Configuration de l'éclairage
     const setupLighting = (scene) => {
+      // Le système solaire apporte son propre éclairage (le Soleil)
+      if (SolarSystemConfig.enabled) return;
+
       scene.add(new THREE.AmbientLight(0x404040, 0.8));
       const dirLight = new THREE.DirectionalLight(0xffffff, 1.8);
       dirLight.position.set(5, 10, 7);

@@ -35,7 +35,10 @@ export class GravitySystem {
       attractors.push({
         center: planet.mesh.position,
         radius: planet.size,
-        solid: planet.type !== 'dimensionalRift' // une faille se traverse
+        solid: planet.type !== 'dimensionalRift', // une faille se traverse
+        // Réglages propres à un astre (facultatifs)
+        surfaceGravity: planet.surfaceGravity,
+        influenceFactor: planet.influenceFactor
       });
     }
     return attractors;
@@ -52,14 +55,16 @@ export class GravitySystem {
     const attractors = this.getAttractors(planets);
     const toCenter = new THREE.Vector3();
 
-    for (const { center, radius } of attractors) {
+    for (const attractor of attractors) {
+      const { center, radius } = attractor;
       toCenter.subVectors(center, ship);
       const distance = toCenter.length();
-      const range = radius * influenceFactor;
+      const range = radius * (attractor.influenceFactor ?? influenceFactor);
       if (distance >= range || distance === 0) continue;
 
       // Loi en 1/d², ramenée progressivement à zéro en limite d'influence
-      const atSurface = surfaceGravity * Math.min(1, radius / referenceRadius);
+      const atSurface = attractor.surfaceGravity
+        ?? surfaceGravity * Math.min(1, radius / referenceRadius);
       const ratio = radius / Math.max(distance, radius);
       const fade = 1 - (distance / range) ** 2;
       this.drift.addScaledVector(toCenter.divideScalar(distance), atSurface * ratio * ratio * fade * dt);

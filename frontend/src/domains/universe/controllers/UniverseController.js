@@ -1,4 +1,6 @@
 import { UniverseConfig, PlanetsConfig } from '@/config';
+import { SolarSystem } from '../../solar/SolarSystem';
+import { SolarSystemConfig } from '@/config/solar-system.config';
 import * as THREE from 'three';
 import { resourceManager } from '@core/services/ResourceManager';
 import { BoundarySystem } from '@universe/components/BoundarySystem';
@@ -305,6 +307,11 @@ export class UniverseController {
   }
 
   async initPlanets() {
+    if (SolarSystemConfig.enabled) {
+      this.planetGenerator = new SolarSystem(this.scene);
+      return;
+    }
+
     console.time('Initial planets generation');
     return new Promise(resolve => {
       this.planetGenerator = new PlanetGenerator(this.scene);
@@ -335,6 +342,8 @@ export class UniverseController {
 
   // Nouvelle méthode pour générer les planètes restantes en arrière-plan
   generateRemainingPlanetsInBackground() {
+    if (SolarSystemConfig.enabled) return;
+
     // Éviter la double génération
     if (this.planetsGenerationInProgress) {
       console.log("Génération de planètes déjà en cours, ignoré");
