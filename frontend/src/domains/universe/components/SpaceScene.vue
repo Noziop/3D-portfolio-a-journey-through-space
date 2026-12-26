@@ -11,7 +11,8 @@ import { initThree } from '@plugins/three';
 // Importations depuis les nouveaux domaines avec les alias
 import { StarField } from '@rendering';
 import { NavigationService } from '@navigation';
-import { PhysicsWorld } from '@physics';
+import { PhysicsWorld, GravitySystem } from '@physics';
+import { PhysicsConfig } from '@/config';
 import { Spaceship } from '@spaceship';
 import { UIController } from '@ui';
 import { UniverseController, BoundarySystem } from '@universe';
@@ -26,7 +27,7 @@ export default {
 
     // Services et contrôleurs
     let scene, camera, renderer;
-    let physicsWorld, navigationService, cameraController;
+    let physicsWorld, navigationService, cameraController, gravitySystem;
     let uiController, universeController;
     let spaceship, stars, clock;
     let animationFrameId;
@@ -62,6 +63,7 @@ export default {
       // Initialiser services et contrôleurs
       uiController = new UIController();
       physicsWorld = new PhysicsWorld();
+      gravitySystem = new GravitySystem(PhysicsConfig.ship);
       cameraController = new CameraController(camera);
 
       // Ajouter étoiles - Utiliser les fonctions exportées par le module StarField
@@ -120,6 +122,12 @@ export default {
         navigationService.update(delta);
       }
 
+      // Gravité et collisions, après les commandes du joueur
+      const shipBody = spaceship?.getBody();
+      if (shipBody && universeController?.planetGenerator) {
+        gravitySystem.update(shipBody.position, universeController.planetGenerator.planets);
+      }
+
       if (spaceship) {
         spaceship.update();
 
@@ -127,6 +135,7 @@ export default {
         const shipPosition = spaceship.getPosition();
         if (shipPosition && universeController && universeController.checkBoundaries(shipPosition)) {
           universeController.resetPlayerPosition(spaceship);
+          gravitySystem.reset();
         }
       }
 

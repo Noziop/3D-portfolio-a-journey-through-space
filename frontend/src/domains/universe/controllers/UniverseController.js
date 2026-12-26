@@ -328,11 +328,6 @@ export class UniverseController {
         options
       );
 
-      // Ajouter la physique aux planètes si physicsWorld est disponible
-      if (this.physicsWorld && this.physicsWorld.addPlanetsPhysics) {
-        this.physicsWorld.addPlanetsPhysics(this.planetGenerator, this.scene);
-      }
-
       console.timeEnd('Initial planets generation');
       setTimeout(resolve, 30); // Délai plus court car on génère moins de planètes
     });
