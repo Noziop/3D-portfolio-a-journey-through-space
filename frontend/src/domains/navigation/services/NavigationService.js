@@ -41,12 +41,23 @@ export class NavigationService {
     // Événements clavier
     window.addEventListener('keydown', (e) => this.onKeyDown(e));
     window.addEventListener('keyup', (e) => this.onKeyUp(e));
+    // Le relâchement n'est pas reçu si la fenêtre perd le focus
+    window.addEventListener('blur', () => this.releaseKeys());
+  }
+
+  releaseKeys() {
+    for (const key of Object.keys(this.keys)) this.keys[key] = false;
+  }
+
+  // La barre espace est repérée par sa position : avec AltGr, e.key change
+  keyName(e) {
+    return e.code === 'Space' ? ' ' : e.key.toLowerCase();
   }
 
   onKeyDown(e) {
     // Les touches destinées à un bouton ou à une page ne pilotent pas
     if (e.target.closest?.('button, a, dialog')) return;
-    switch(e.key.toLowerCase()) {
+    switch(this.keyName(e)) {
       case 'arrowdown': this.keys.forward = true; break;
       case 'arrowup': this.keys.backward = true; break;
       case 'arrowleft': this.keys.yawLeft = true; break;
@@ -65,7 +76,7 @@ export class NavigationService {
   }
 
   onKeyUp(e) {
-    switch(e.key.toLowerCase()) {
+    switch(this.keyName(e)) {
       case 'arrowdown': this.keys.forward = false; break;
       case 'arrowup': this.keys.backward = false; break;
       case 'arrowleft': this.keys.yawLeft = false; break;

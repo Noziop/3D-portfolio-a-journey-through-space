@@ -1,7 +1,7 @@
 export const CameraConfig = {
       // Configuration de la caméra
     offset: { x: 0, y: 5, z: -10 },
-    lerpFactor: 0.01,
+    lerpFactor: 0.1,  // part du retard rattrapée par image à 60 i/s
     mode: 'adaptive',  // 'adaptive', 'smooth', or 'immediate'
     fov: 75,
     near: 0.1,
