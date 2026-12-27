@@ -1,17 +1,37 @@
 {
   "title": "Compétences",
-  "intro": "[À rédiger] Les compétences que tu veux mettre en avant.",
+  "intro": "Ma stack de prédilection et les outils que j’utilise.",
   "sections": [
     {
       "heading": "Langages et frameworks",
       "items": [
-        "[À rédiger] Liste"
+        "Python : FastAPI, Celery, Typer, Poetry",
+        "JavaScript et TypeScript : Vue 3, Nuxt, Vite",
+        "PHP, C, Go (en apprentissage)"
+      ]
+    },
+    {
+      "heading": "Données",
+      "items": [
+        "SQL, MariaDB",
+        "Redis, MinIO"
       ]
     },
     {
       "heading": "Outils et infrastructure",
       "items": [
-        "[À rédiger] Liste"
+        "Linux, Docker, Traefik",
+        "Git, CI/CD par hooks et scripts de déploiement",
+        "Prometheus, Grafana, Loki",
+        "Auto-hébergement sur NAS Synology : web, mail, DNS"
+      ]
+    },
+    {
+      "heading": "Langues",
+      "items": [
+        "Français : langue maternelle",
+        "Anglais : C1",
+        "Italien : A1"
       ]
     }
   ]

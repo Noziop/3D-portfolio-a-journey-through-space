@@ -1,23 +1,29 @@
 {
   "title": "Avant",
-  "intro": "[À rédiger] Ta vie de conseiller clientèle et ce qu’elle apporte à ton métier actuel.",
+  "intro": "Plus de 20 ans au contact des clients, au téléphone comme en face à face. C’est ce que j’apporte en plus du code.",
   "sections": [
     {
       "heading": "Pôles d’excellence",
       "items": [
-        "[À rédiger] Un domaine, avec une situation vécue"
+        "Découvrir le besoin avant de proposer une solution, par une étude globale de la situation",
+        "Accompagner des grands comptes en interlocuteur unique (Neuf Télécom)",
+        "Développer et fidéliser une clientèle : assurance, télécoms, vente de matériel photo et drone"
       ]
     },
     {
       "heading": "Savoir-être",
       "items": [
-        "[À rédiger] Une qualité, avec un exemple"
+        "Sens du relationnel et expression claire, à l’oral comme à l’écrit",
+        "Capacité d’adaptation : télécoms, assurance, commerce, fiscalité, photographie",
+        "Esprit d’équipe : animation de réunions et montée en compétences collective (Maaf)"
       ]
     },
     {
       "heading": "Savoir-faire",
       "items": [
-        "[À rédiger] Une compétence, avec un exemple"
+        "Diagnostiquer un incident et le suivre jusqu’à sa résolution, dans le respect des délais",
+        "Planifier et piloter des migrations réseau avec les techniciens sur le terrain",
+        "Automatiser avec Excel et VBA ce qui se faisait à la main"
       ]
     }
   ]

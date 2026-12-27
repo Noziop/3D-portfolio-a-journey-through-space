@@ -1,18 +1,27 @@
 {
   "title": "Contact",
-  "intro": "[À rédiger] Comment te joindre.",
+  "intro": "Une question, un projet, un poste à pourvoir ? Écrivez-moi.",
   "sections": [
     {
-      "heading": "Coordonnées",
-      "items": [
-        "[À rédiger] Adresse de contact",
-        "[À rédiger] LinkedIn",
-        "[À rédiger] GitHub"
-      ]
+      "heading": "E-mail",
+      "link": {
+        "label": "contact@fassih.ch",
+        "url": "mailto:contact@fassih.ch"
+      }
     },
     {
-      "heading": "CV",
-      "text": "[À rédiger] Lien de téléchargement."
+      "heading": "LinkedIn",
+      "link": {
+        "label": "linkedin.com/in/fassih-belmokhtar",
+        "url": "https://www.linkedin.com/in/fassih-belmokhtar/"
+      }
+    },
+    {
+      "heading": "GitHub",
+      "link": {
+        "label": "github.com/Noziop",
+        "url": "https://github.com/Noziop"
+      }
     }
   ]
 }

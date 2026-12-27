@@ -1,14 +1,42 @@
 {
   "title": "Projets",
-  "intro": "[À rédiger] Les projets à montrer en premier.",
+  "intro": "Des projets personnels et d’équipe, du site web à l’outil en ligne de commande.",
   "sections": [
+    {
+      "heading": "StellarStudio",
+      "text": "Plateforme de traitement d’images astronomiques : récupération des fichiers FITS des télescopes spatiaux JWST et Hubble, en microservices Docker (FastAPI, Celery, Redis, MariaDB, MinIO, Vue). En cours.",
+      "link": {
+        "label": "Voir sur GitHub",
+        "url": "https://github.com/Noziop/StellarStudio"
+      }
+    },
+    {
+      "heading": "1Btn",
+      "text": "Application d’alerte pour les personnes victimes de violences, développée en équipe. Prix Orange au hackathon « Episode 5G : Return of the GenAI » pour son usage des API CAMARA."
+    },
+    {
+      "heading": "MKDF",
+      "text": "Outil open source, publié sur PyPI, qui crée toute l’arborescence d’un projet web (Python, Typer, Rich).",
+      "link": {
+        "label": "Voir sur GitHub",
+        "url": "https://github.com/Noziop/MKDF"
+      }
+    },
+    {
+      "heading": "Save Me From Myself",
+      "text": "Surveillance et sauvegarde de répertoires, en local ou vers un serveur rsync. Une preuve de concept pour apprendre Go.",
+      "link": {
+        "label": "Voir sur GitHub",
+        "url": "https://github.com/Noziop/save-me_from_myself"
+      }
+    },
+    {
+      "heading": "Holberton Rituals",
+      "text": "Gestion des étudiants, des cohortes et des rituels de la formation (PHP Slim, MariaDB), hébergée sur un NAS Synology."
+    },
     {
       "heading": "Ce portfolio 3D",
       "text": "Un système solaire exploré en vaisseau, construit avec Vue, Three.js et Vite."
-    },
-    {
-      "heading": "Autre projet",
-      "text": "[À rédiger] Le besoin, ton rôle, le résultat, un lien."
     }
   ]
 }

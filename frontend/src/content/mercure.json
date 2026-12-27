@@ -1,14 +1,19 @@
 {
   "title": "Reconversion",
-  "intro": "[À rédiger] Le déclic : pourquoi et comment tu as changé de métier.",
+  "intro": "De la relation client au développement : faire un métier d’une passion entretenue en autodidacte depuis 1998.",
   "sections": [
     {
-      "heading": "Le déclic",
-      "text": "[À rédiger] Ce qui a déclenché le changement."
+      "heading": "Avant la formation",
+      "text": "Réseaux, systèmes, web : j’apprends par moi-même depuis 1998. Pour mon activité de photographe, j’ai créé mes sites et hébergé mes serveurs web et mail."
     },
     {
-      "heading": "Le chemin",
-      "text": "[À rédiger] Formations et premiers projets."
+      "heading": "Holberton School, 2024 – 2025",
+      "text": "Titre RNCP 5 de développeur web et web mobile. Un apprentissage par projets, entre pairs et en méthode agile.",
+      "items": [
+        "Langage C : recréation de printf et d’un shell",
+        "Python et API : un clone d’Airbnb",
+        "JavaScript et projet de fin de formation"
+      ]
     }
   ]
 }

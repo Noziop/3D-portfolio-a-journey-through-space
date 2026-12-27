@@ -1,10 +1,26 @@
 {
   "title": "Expérience",
-  "intro": "[À rédiger] Ton expérience technique, de la plus récente à la plus ancienne.",
+  "intro": "Mon parcours, du plus récent au plus ancien.",
   "sections": [
     {
-      "heading": "Poste ou mission",
-      "text": "[À rédiger] Dates, contexte, ce que tu as fait et obtenu."
+      "heading": "Développeur web full-stack · @wannaBuildIt, 2025",
+      "text": "Création d’une plateforme PWA de formation à l’investissement, avec cours vidéo et système d’affiliation (FastAPI, MariaDB, Vue/Nuxt)."
+    },
+    {
+      "heading": "Référent call center et assistant fiscaliste · Prométhée Conseil, 2022 – 2024",
+      "text": "Calculateur d’impôt à la source sur Excel/VBA, assainissement d’une trentaine de fichiers de prospection, outil de suivi des résultats de l’équipe."
+    },
+    {
+      "heading": "Conseiller clientèle · Groupama, Fnac, Maaf",
+      "text": "Conseil en assurance, responsable du rayon photo et drone, relation client multicanal."
+    },
+    {
+      "heading": "Photographe indépendant",
+      "text": "Diplômé de Speos (Paris) en 2008. Reportages pour des hôtels, des agences immobilières et de l’événementiel, avec création et référencement de mes sites."
+    },
+    {
+      "heading": "Support technique grands comptes · Neuf Télécom, années 2000",
+      "text": "Support de niveau 2 sur le réseau opérateur et les équipements clients, puis chargé de migrations."
     }
   ]
 }

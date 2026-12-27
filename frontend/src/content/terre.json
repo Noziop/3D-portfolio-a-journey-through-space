@@ -1,18 +1,18 @@
 {
   "title": "Qui je suis",
-  "intro": "[À rédiger] Deux ou trois phrases de présentation : ton métier aujourd’hui et ce que tu cherches.",
+  "intro": "Développeur web et mobile full-stack à Thonon-les-Bains. J’arrive dans le métier avec plus de 20 ans de relation client, et une passion pour l’informatique qui remonte à 1998.",
   "sections": [
     {
       "heading": "En bref",
       "items": [
-        "[À rédiger] Un point fort",
-        "[À rédiger] Un deuxième point fort",
-        "[À rédiger] Un troisième point fort"
+        "Une double culture : la technique et l’écoute du client",
+        "Une approche qui va de la vision produit au DevOps, en passant par l’expérience utilisateur",
+        "Aussi à l’aise en autonomie qu’en équipe"
       ]
     },
     {
-      "heading": "Mes autres univers",
-      "text": "[À rédiger] Liens vers le portfolio classique et le portfolio DevOps."
+      "heading": "En dehors du code",
+      "text": "Astronomie et astrophotographie, photographie, guitare et concerts dans des bars, snowboard. Parent actif au sein de l’association de parents d’élèves."
     }
   ]
 }
